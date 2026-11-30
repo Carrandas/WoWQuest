@@ -2,7 +2,9 @@
 "use strict";
 
 // ---------- planning ----------
-const needCity = () => S.level < 60 ? S.level >= S.nextCity : S.cycleQ >= 8;
+// past the zone on the route (and no quest chain keeps the hero there): off to the city and the next zone
+function zoneOver() { const r = route(); return S.leg < r.length && S.level >= r[S.leg].until && !S.quests.some(x => x.chain && x.zone === curZone()); }
+const needCity = () => S.level < 60 ? S.level >= S.nextCity || zoneOver() : S.cycleQ >= 8;
 function travelVerb() { return S.mount >= 2 ? "Galloping on your " + rideName() : S.mount ? "Riding your " + rideName() : travelForm() ? travelForm()[1] : "Running"; }
 
 function plan() {

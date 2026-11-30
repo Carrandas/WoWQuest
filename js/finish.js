@@ -143,8 +143,6 @@ const FINISH = {
     gainXp(q.xp);
     if (q.chain && q.chain.part >= CHAIN_PARTS) {
       gain(makeItem(randomSlot(), S.level + 2, 3), `The end of "${q.chain.name}". Quest reward:`);
-      // the chain held the hero past the zone: off to the city (and the next zone) on the next trip back, not two levels later
-      const r = route(); if (S.leg < r.length && S.level >= r[S.leg].until) S.nextCity = Math.min(S.nextCity, S.level);
       return;
     }
     if (Math.random() < 0.5) { const qq = S.level < 6 ? 1 : Math.random() < 0.05 ? 3 : 2; gain(makeItem(randomSlot(), S.level + 1, qq), "Quest reward:"); }
