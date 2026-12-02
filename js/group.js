@@ -244,7 +244,7 @@ function aggroPull(P, t, ev) {
 function pullMembers(t) {
   const raid = S.dg && S.dg.raid, base = t.k === "boss" ? (raid ? 260 : 110) : (raid ? 70 : 40);
   return [{ name: S.name, role: heroRole(), hp: S.hpF ?? 1, mp: S.mpF ?? 1, mx: hpMax(), healEv: [], casts: (t.casts || []).map(s => s.replace(/ on .+$/, "")) },
-    ...S.party.map((m, pi) => ({ pi, m })).filter(x => !t.allies || t.allies.includes(x.pi)).map(({ pi, m }) => ({ pi, name: m.name, role: m.role, hp: m.hp, mp: m.mp, mx: memberMax(m.cls, m.L), healEv: [], casts: rollRot(GROUP_ROT[m.role][m.cls], knowsAt(m.cls, m.L, m.spec), castCount(base, m.L)) }))];
+    ...S.party.map((m, pi) => ({ pi, m })).filter(x => (!t.allies || t.allies.includes(x.pi)) && x.m.name !== t.afk).map(({ pi, m }) => ({ pi, name: m.name, role: m.role, hp: m.hp, mp: m.mp, mx: memberMax(m.cls, m.L), healEv: [], casts: rollRot(GROUP_ROT[m.role][m.cls], knowsAt(m.cls, m.L, m.spec), castCount(base, m.L)) }))];
 }
 // each member's mana at the end, and the damage they take per cast of their own
 function pullCosts(P, t) {

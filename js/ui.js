@@ -516,7 +516,7 @@ function renderGroup(hf, mf) {
   const dead = '<span class="dead">dead</span>';
   paint(0, S.cls, hf, mf, hc.length > 0, t ? poolProgress(t) : 0, hf <= 0 && hc.length ? dead : castHtml(hc, hci), S.level);
   if (v.inst) renderMeter();
-  v.list.forEach((m, i) => { const n = v.inst ? memberNow(i) : helperNow(m, t && t.helpers ? t : null); paint(i + 1, m.cls, n.hp, n.mp, n.fight, n.p, n.hp <= 0 && n.fight ? dead : E && !n.fight && S.dg.duty ? `<span class="duty">${esc(S.dg.duty[i] || "")}</span>` : castHtml(n.casts, n.ci), m.L, m.role); });
+  v.list.forEach((m, i) => { const n = v.inst ? memberNow(i) : helperNow(m, t && t.helpers ? t : null); paint(i + 1, m.cls, n.hp, n.mp, n.fight, n.p, n.hp <= 0 && n.fight ? dead : t && t.afk === m.name ? '<span class="duty">AFK</span>' : E && !n.fight && S.dg.duty ? `<span class="duty">${esc(S.dg.duty[i] || "")}</span>` : castHtml(n.casts, n.ci), m.L, m.role); });
   if (E) { const f = t && t.bg ? foeOf(t) : null, k = f ? Math.floor(taskDone(t) * f.w.length) : 0;
     E.forEach((e, j) => { const n = enemyNow(e, f, k), key = Math.round(n.hp * 1000) + "|" + n.res + "|" + n.cast; if (gCache["x" + j] === key) return; gCache["x" + j] = key;
       $("xh" + j).style.width = (n.hp * 100).toFixed(1) + "%"; $("xh" + j).style.background = hpCol(n.hp); $("xhv" + j).textContent = Math.round(n.hp * 100) + "%";
