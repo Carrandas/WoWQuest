@@ -76,11 +76,17 @@ function genTrade() {
 }
 function genLfg() {
   const ds = levelDungeons(), who = stranger(), c = who.cls.toLowerCase();
-  if (S.level >= 60 && cr() < 0.4) return [who, cpick([`LFM ZG pug, need healers`, `LF more for Onyxia pug, 30/40`, `LFM UBRS, need 3 more`, `LF1M tank for Strat UD then GO`, `LF healer for Scholo`, `LFG AQ20, ${c}`])];
+  if (S.level >= 60 && cr() < 0.4) return [who, cpick([`LFM ZG pug, need healers`, `LF more for Onyxia pug, 30/40`, `LFM UBRS, need 3 more`, `LF1M tank for Strat UD then GO`, `LF healer for Scholo`, aqOpen("Ruins of Ahn'Qiraj") ? `LFG AQ20, ${c}` : `LFG BRD, ${c}`])];
   if (!ds.length) return null;
   const d = cpick(ds);
   return [who, cpick([`LF1M healer ${d.abbr}`, `LFG ${d.abbr}, ${c} lvl ${clamp(S.level + cR(5) - 2, d.min, 60)}`, `LF tank for ${d.abbr} then GO`, `LF2M ${d.abbr}, need heals`, `${d.abbr} run, LF3M, pst`, `LFM ${d.abbr}, have summon`])];
 }
+// the raids the guild talks about: the ones it has been in, and the next ones it can start (the clears before, the gates open)
+function guildRaids() {
+  return RAIDS.filter(r => { const i = RAID_INFO[r.name]; return raidClears(r.name) > 0 || ((!i.need || raidClears(i.need) >= (i.needClears || 1)) && aqOpen(r.name)); });
+}
+// lines that name a raid's boss wait for that raid
+const RAID_TALK = [[/Rag\b|Aqual/, "Molten Core"], [/Vael/, "Blackwing Lair"], [/\bOny\b/, "Onyxia's Lair"]];
 const GUILD_LINES = {
   any: ["anyone up for {dn}?", "LF 2 more for a guild {dn} run", "morning all", "night all, gtg", "lol", "brb", "afk dinner", "back", "anyone have a spare {mat}?", "grats on the mount!", "who's online?", "anyone want to quest together?", "my internet died, sorry", "on my alt for a bit", "sry late, traffic"],
   sixty: ["{raid} tonight, invites at 7 server time", "remember your fire res for Rag", "who has the Aqual Quintessence?", "DKP standings are up on the forum", "loot council decided, deal with it", "who still needs [{epic}]?", "{n} is in DKP minus again lol", "pls bring flasks and pots tonight", "Vael is going to be a pain", "we need more healers for {raid}", "can someone summon me to Blackrock Mountain?", "anyone farming Black Lotus?", "AV anyone?", "WSG premade in 10, need 2", "made rank 10 finally", "honor grind is killing me", "{foe} are raiding Southshore again", "who's coming to {raid}?", "Ony reset tomorrow, don't forget"],
@@ -94,13 +100,15 @@ const PERS_CHAT = { leeroy: ["lets just pull it", "how hard can it be"], late: [
 function genGuild() {
   let g = guildie(); if (!g) return null;
   const ch = guildies().filter(m => m.pers === "chatty"); if (ch.length && cr() < 0.3) g = ch[cR(ch.length)]; // the chatty ones talk the most
-  const sub = s => s.replace("{dn}", (cpick(levelDungeons()) || { abbr: "Strat" }).abbr).replace("{mat}", cpick(Object.values(MATS).flat())).replace("{raid}", cpick(["MC", "BWL", "Ony", "ZG", "AQ40", "Naxx"]).toString())
+  const sub = s => s.replace("{dn}", (cpick(levelDungeons()) || { abbr: "Strat" }).abbr).replace("{mat}", cpick(Object.values(MATS).flat())).replace("{raid}", (cpick(guildRaids()) || { abbr: "MC" }).abbr)
     .replace("{epic}", anyItem()).replace("{n}", (guildie() || g).name).replace("{cls}", cpick(facClasses()).toLowerCase()).replace("{foe}", foeSide());
   const r = cr();
   if (r < 0.15 && g.pers === "helpful" && HELPFUL[g.cls] && cr() < 0.6) return [g, cpick(HELPFUL[g.cls])];
   if (r < 0.15 && PERS_CHAT[g.pers]) return [g, cpick(PERS_CHAT[g.pers])];
   if (r < 0.25) return [g, sub(cpick(GUILD_LINES.joke))];
-  let line = sub(cpick(S.level >= 60 && cr() < 0.65 ? GUILD_LINES.sixty : GUILD_LINES.any));
+  const gr = guildRaids().map(r => r.name);
+  const sixty = GUILD_LINES.sixty.filter(s => (!/\{raid\}/.test(s) || gr.length) && RAID_TALK.every(([re, n]) => !re.test(s) || gr.includes(n)));
+  let line = sub(cpick(S.level >= 60 && cr() < 0.65 ? sixty : GUILD_LINES.any));
   for (let k = 0; k < 4 && /summon me/.test(line) && g.cls === "Warlock"; k++) line = sub(cpick(GUILD_LINES.any));
   return [g, line];
 }
