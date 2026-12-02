@@ -264,7 +264,7 @@ function newQuest() {
 }
 function questText(q) { return q.type === "multi" ? q.objs.map(objText).join(", ") : q.type === "col" ? `${plural(q.item)} ${q.prog}/${q.max}` : q.type === "elite" ? `${q.mob} slain ${q.prog}/1` : `${plural(q.mob)} slain ${q.prog}/${q.max}`; }
 const questDone = q => q.prog >= q.max;
-function plural(s) { return /Tooth$/.test(s) ? s.slice(0, -5) + "Teeth" : /[^aeiou]y$/.test(s) ? s.slice(0, -1) + "ies" : /(ss|x|ch|sh)$/.test(s) ? s + "es" : /s$/.test(s) ? s : /(Wolf|Thief)$/.test(s) ? s.slice(0, -1) + "ves" : s + "s"; }
+function plural(s) { return /Tooth$/.test(s) ? s.slice(0, -5) + "Teeth" : /[^aeiou]y$/.test(s) ? s.slice(0, -1) + "ies" : /(ss|x|ch|sh)$/.test(s) ? s + "es" : /s$/.test(s) ? s : /(Wolf|Thief)$/.test(s) ? s.slice(0, -1) + "ves" : /(C|c)raftsman$|(W|w)atchman$|(F|f)isherman$|(H|h)orseman$/.test(s) ? s.slice(0, -2) + "en" : s + "s"; }
 
 // ---------- buffs & supplies ----------
 const FOREVER = 1e15;

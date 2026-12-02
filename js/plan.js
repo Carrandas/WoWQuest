@@ -242,8 +242,12 @@ function queueDungeon(d) {
       const main = pick(trash), mobs = Array.from({ length: raid ? 3 + R(3) : 2 + R(3) }, (_, j) => j && Math.random() < 0.3 ? pick(trash) : main);
       const two = lee && Math.random() < 0.12, away = !two && afk && Math.random() < 0.1; // the Leeroy pulls the next pack too; the AFK one isn't there
       if (two) mobs.push(...Array.from({ length: 2 + R(2) }, () => pick(trash)));
-      const share = groupAoe(mobs.length), p = packTrim(heroGroupCasts(raid ? 70 : 40, false, mobs.length), mobs.length, share, sec((raid ? 70 : 40) * (away ? 1.25 : 1)));
-      q.push({ k: "trash", d: two ? `${lee.name} pulls the next pack too: ${mobs.length} at once` : away ? `Clearing a pack of ${plural(main)} with four: ${afk.name} is AFK` : `Clearing a pack of ${plural(main)}`, t: p.t, mobs, casts: p.casts, aoeShare: share, ...(two ? { leeroy: lee.name } : {}) });
+      const share = groupAoe(mobs.length), p = packTrim(heroGroupCasts(raid ? 70 : 40, false, mobs.length), mobs.length, share, sec((raid ? 70 : 40) * (away && afk.role !== "tank" ? 1.25 : 1)));
+      // an AFK tank holds everyone up; anyone else and the other four pull without them (they stand idle in the fight)
+      const afkTank = away && afk.role === "tank";
+      if (afkTank) q.push({ k: "move", d: `Waiting for ${afk.name} to come back: "brb door"`, t: sec(30) });
+      const four = away && !afkTank;
+      q.push({ k: "trash", d: two ? `${lee.name} pulls the next pack too: ${mobs.length} at once` : four ? `Clearing a pack of ${plural(main)} with four: ${afk.name} is AFK` : `Clearing a pack of ${plural(main)}`, t: p.t, mobs, casts: p.casts, aoeShare: share, ...(two ? { leeroy: lee.name } : {}), ...(four ? { afk: afk.name } : {}) });
     }
     const adds = BOSS_ADDS[b] || [], late = (BOSS_SCRIPT[b] || []).some(p => p.adds), pb = petBoss(b);
     q.push({ k: "boss", d: adds.length && !late ? `Fighting ${b} and ${adds.length === 1 ? "an add" : adds.length + " adds"}` : `Fighting ${b}`, t: sec(raid ? 260 : 110), boss: b, dn, adds, casts: heroGroupCasts(raid ? 260 : 110, true), ...(pb || {}) });
