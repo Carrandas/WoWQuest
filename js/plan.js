@@ -247,7 +247,7 @@ function queueDungeon(d) {
       const afkTank = away && afk.role === "tank";
       if (afkTank) q.push({ k: "move", d: `Waiting for ${afk.name} to come back: "brb door"`, t: sec(30) });
       const four = away && !afkTank;
-      q.push({ k: "trash", d: two ? `${lee.name} pulls the next pack too: ${mobs.length} at once` : four ? `Clearing a pack of ${plural(main)} with four: ${afk.name} is AFK` : `Clearing a pack of ${plural(main)}`, t: p.t, mobs, casts: p.casts, aoeShare: share, ...(two ? { leeroy: lee.name } : {}), ...(four ? { afk: afk.name } : {}) });
+      q.push({ k: "trash", d: two ? `${lee.name} pulls the next pack too: ${mobs.length} at once` : four ? `Clearing a pack of ${plural(main)} with ${["two", "three", "four", "five", "six", "seven", "eight", "nine"][S.party.length - 2] || S.party.length}: ${afk.name} is AFK` : `Clearing a pack of ${plural(main)}`, t: p.t, mobs, casts: p.casts, aoeShare: share, ...(two ? { leeroy: lee.name } : {}), ...(four ? { afk: afk.name } : {}) });
     }
     const adds = BOSS_ADDS[b] || [], late = (BOSS_SCRIPT[b] || []).some(p => p.adds), pb = petBoss(b);
     q.push({ k: "boss", d: adds.length && !late ? `Fighting ${b} and ${adds.length === 1 ? "an add" : adds.length + " adds"}` : `Fighting ${b}`, t: sec(raid ? 260 : 110), boss: b, dn, adds, casts: heroGroupCasts(raid ? 260 : 110, true), ...(pb || {}) });

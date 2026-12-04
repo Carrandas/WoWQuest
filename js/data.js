@@ -233,6 +233,8 @@ const RAIDS = [
   ["Temple of Ahn'Qiraj", 60, 60, "B", "AQ40", "Anubisath Defender,Qiraji Champion,Obsidian Eradicator,Vekniss Warrior,Qiraji Brainwasher", "The Prophet Skeram,Bug Trio,Battleguard Sartura,Fankriss the Unyielding,Viscidus,Princess Huhuran,Emperor Vek'lor and Emperor Vek'nilash,Ouro,C'Thun", "Hammer of Ji'zhi|c,Ancient Qiraji Ripper|m,Gloves of Enforcement|m,Wand of Qiraji Nobility|c,Ring of Emperor Vek'lor|c,Vek'nilash's Circlet|m,Burrower Bracers|c,Death's Sting|m,Dark Edge of Insanity|m,Cloak of the Devoured|c"],
   ["Naxxramas", 60, 60, "B", "Naxx", "Deathknight Captain,Necro Knight,Plagued Gargoyle,Living Monstrosity,Stoneskin Gargoyle", "Anub'Rekhan,Grand Widow Faerlina,Maexxna,Noth the Plaguebringer,Heigan the Unclean,Loatheb,Instructor Razuvious,Gothik the Harvester,The Four Horsemen,Patchwerk,Grobbulus,Gluth,Thaddius,Sapphiron,Kel'Thuzad", "Wraith Blade|c,Widow's Remorse|m,Hatchet of Sundered Bone|m,Might of Menethil|m,Kingsfall|m,Soulseeker|c,Hammer of the Twisting Nether|c,Cloak of the Necropolis|c,Shroud of Dominion|m,The Hungering Cold|m"],
 ];
+// dungeons for more than five: Upper Blackrock Spire took a ten-man raid group (still a dungeon: no lockout, the dungeon's loot and XP)
+const DUNGEON_SIZE = { "Upper Blackrock Spire": 10 };
 // size, gear score needed, wipe chance per boss, tier dropped, item levels, final boss (the attunement quest chains are in raidq.js).
 // needClears: full clears of the previous tier first (weeks of Molten Core before anyone is ready for Blackwing Lair)
 const RAID_INFO = {
