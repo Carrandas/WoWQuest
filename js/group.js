@@ -265,15 +265,18 @@ function pullEvents(P, t) {
   const ev = []; P.forEach((p, i) => p.casts.forEach((s, k) => ev.push({ at: (k + 1) / p.casts.length, i, k })));
   // the enemy's hits: single-target ones on whoever it is attacking, aoe on everyone. Members it never
   // hits this pull (no aoe) keep taking their usual splash damage on their own casts
-  const fe = foeEvents(t), tn = foeTarget(t), ti = tn === "you" ? 0 : Math.max(0, P.findIndex(p => p.name === tn));
+  // when the one it's attacking dies (t.dead), its hits from then on go to the next in line (foeTarget)
+  const fe = foeEvents(t), idx = n => n === "you" ? 0 : Math.max(0, P.findIndex(p => p.name === n)), ti = idx(foeTarget(t));
+  fe.forEach(e => { if (!e.aoe) e.ti = t.dead ? idx(foeTarget(t, e.at)) : ti; });
   // the one it's attacking takes all of its share from the enemy's hits; everyone else gets a slice from
-  // area hits (more area hits, bigger slice) and the rest as the usual splash on their own casts
-  const nAoe = fe.filter(e => e.aoe).length;
+  // area hits (more area hits, bigger slice) and the rest as the usual splash on their own casts; whoever it
+  // turns to after a death takes the part of the hits that came their way (and less splash)
+  const nAoe = fe.filter(e => e.aoe).length, nOne = fe.length - nAoe;
   // hits are sized by the time since the last one (so damage flows evenly through the pull, even when
   // a pack of adds is up at the start) and by how strong the ability is
   P.forEach((p, i) => {
-    const hs = fe.filter(e => e.aoe || i === ti), budget = p.hit * (p.casts.length || 1);
-    const share = !hs.length ? 0 : i === ti ? 1 : Math.min(0.5, 0.1 * nAoe);
+    const hs = fe.filter(e => e.aoe || e.ti === i), budget = p.hit * (p.casts.length || 1), mine = hs.length - nAoe, slice = Math.min(0.5, 0.1 * nAoe);
+    const share = !hs.length ? 0 : i === ti ? 1 : mine > 0 ? Math.min(0.9, Math.max(slice, mine / nOne)) : slice;
     p.splash = 1 - share; if (!share) return;
     let last = 0; const wt = hs.map(e => { const dt = Math.max(0.01, e.at - last); last = e.at; return dt * (0.5 + 0.5 * e.size); }), W = wt.reduce((a, b) => a + b, 0);
     hs.forEach((e, j) => ev.push({ at: e.at, i, dmg: budget * share * wt[j] / W }));
