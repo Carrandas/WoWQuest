@@ -16,10 +16,13 @@ function goalDefs() {
     prog: () => [Math.min(S.money, GOAL_GOLD), GOAL_GOLD], txt: () => `${g(S.money)} of ${g(GOAL_GOLD)}g`, done: () => S.money >= GOAL_GOLD });
   // the raids: the next tiers whose way in is open (the previous tier cleared once)
   RAIDS.filter(r => !raidClears(r.name) && (!RAID_INFO[r.name].need || raidClears(RAID_INFO[r.name].need))).forEach(r => {
-    const i = RAID_INFO[r.name], gs = Math.round(gearScore()), down = () => r.bosses.filter(b => bk(b)).length;
-    const why = [gs < i.gs && `gear score ${i.gs} (yours: ${gs})`, i.need && raidClears(i.need) < (i.needClears || 1) && `${i.needClears} clears of ${i.need}`, !attuned(r.name) && `the attunement (${ATT_CHAINS[attChain(r.name)].name}, ${attStep(attChain(r.name))} of ${ATT_CHAINS[attChain(r.name)].steps.length} steps)`, !aqOpen(r.name) && "the Gates of Ahn'Qiraj to open"].filter(Boolean);
+    const i = RAID_INFO[r.name], down = () => r.bosses.filter(b => bk(b)).length;
+    // what still stands between the hero and the raid (the goal can be picked before: it puts the attunement first)
+    const blocks = () => { const gs = Math.round(gearScore()), k = attChain(r.name);
+      return [gs < i.gs && `gear score ${i.gs} (yours: ${gs})`, i.need && raidClears(i.need) < (i.needClears || 1) && `${i.needClears} clears of ${i.need}`, !attuned(r.name) && `the attunement (${ATT_CHAINS[k].name}, ${attStep(k)} of ${ATT_CHAINS[k].steps.length} steps)`, !aqOpen(r.name) && "the Gates of Ahn'Qiraj to open"].filter(Boolean); };
+    const why = blocks();
     out.push({ id: "raid:" + r.name, name: `Clear ${r.name}`, what: `Raid nights go to ${r.name} first: kill every boss in ${r.name} in one lockout. ${why.length ? "Needs " + why.join(" and ") + " first, then " : ""}${r.bosses.length > 4 ? "weeks" : "a few nights"}.`,
-      prog: () => [down(), r.bosses.length], txt: () => `${down()} of ${r.bosses.length} bosses killed`, done: () => raidClears(r.name) > 0 });
+      prog: () => [down(), r.bosses.length], txt: () => { const w = blocks(); return `${down()} of ${r.bosses.length} bosses killed${w.length ? ` · first: ${w.join(", ")}` : ""}`; }, done: () => raidClears(r.name) > 0 });
   });
   attGoals(out); // the attunement chains, the Scepter of the Shifting Sands
   siGoals(out); // the Scourge Invasion, while it's on
