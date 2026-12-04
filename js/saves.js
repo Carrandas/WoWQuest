@@ -55,6 +55,10 @@ function migrate() {
   if (!S.pvp) S.pvp = newPvp();
   S.wpvp = { ...newWpvp(), ...(S.wpvp || {}) };
   S.goals = S.goals || []; S.goalsDone = S.goalsDone || {}; if (S.goalAuto === undefined) S.goalAuto = true;
+  // a raid goal picked before its attunement (before 1.3.6): the attunement takes its place, the raid goal comes back once it's done
+  S.goals = S.goals.flatMap(g => { const k = g.id.startsWith("raid:") && attChain(g.id.slice(5));
+    if (!k || attDone(k)) return [g];
+    return S.goals.some(x => x.id === "att:" + k) ? [] : [{ id: "att:" + k, at: g.at, then: g.id }]; });
   S.minipets = S.minipets || {}; S.oox = S.oox || []; if (S.companion === undefined) S.companion = null;
   S.demons = S.demons || {}; S.petStats = S.petStats || { tamed: 0, rares: [], summoned: [], infernal: 0, doom: 0 }; S.rareHunt = S.rareHunt || null;
   ["Call Pet", "Summon Imp", "Summon Voidwalker", "Summon Succubus", "Summon Felhunter"].forEach(n => delete S.buffs[n]);

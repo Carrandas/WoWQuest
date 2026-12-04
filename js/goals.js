@@ -19,9 +19,11 @@ function goalDefs() {
     const i = RAID_INFO[r.name], down = () => r.bosses.filter(b => bk(b)).length;
     // what still stands between the hero and the raid (the goal can be picked before: it puts the attunement first)
     const blocks = () => { const gs = Math.round(gearScore()), k = attChain(r.name);
-      return [gs < i.gs && `gear score ${i.gs} (yours: ${gs})`, i.need && raidClears(i.need) < (i.needClears || 1) && `${i.needClears} clears of ${i.need}`, !attuned(r.name) && `the attunement (${ATT_CHAINS[k].name}, ${attStep(k)} of ${ATT_CHAINS[k].steps.length} steps)`, !aqOpen(r.name) && "the Gates of Ahn'Qiraj to open"].filter(Boolean); };
-    const why = blocks();
+      return [gs < i.gs && `gear score ${i.gs} (yours: ${gs})`, i.need && raidClears(i.need) < (i.needClears || 1) && `${i.needClears} clears of ${i.need}`, !aqOpen(r.name) && "the Gates of Ahn'Qiraj to open"].filter(Boolean); };
+    // locked until the raid's attunement chain is done (its own goal, att:<chain>)
+    const why = blocks(), k = attChain(r.name), att = k && !attDone(k) ? k : null;
     out.push({ id: "raid:" + r.name, name: `Clear ${r.name}`, what: `Raid nights go to ${r.name} first: kill every boss in ${r.name} in one lockout. ${why.length ? "Needs " + why.join(" and ") + " first, then " : ""}${r.bosses.length > 4 ? "weeks" : "a few nights"}.`,
+      att, need: att ? `Locked until ${ATT_CHAINS[att].name} is done (${attStep(att)} of ${ATT_CHAINS[att].steps.length} steps)` : null,
       prog: () => [down(), r.bosses.length], txt: () => { const w = blocks(); return `${down()} of ${r.bosses.length} bosses killed${w.length ? ` · first: ${w.join(", ")}` : ""}`; }, done: () => raidClears(r.name) > 0 });
   });
   attGoals(out); // the attunement chains, the Scepter of the Shifting Sands
@@ -67,25 +69,30 @@ function addGoal(id, byHero) {
 // the hero's own picks: the next raid, then whatever takes its fancy. Never PvP (that's the player's call) or the gold goals: left alone, the hero
 // saves for the epic mount at the usual pace (weeks); a player who picks it gets there a few days sooner
 function autoGoals() {
-  const all = goalDefs().filter(d => !d.need && !hasGoal(d.id) && !S.goalsDone[d.id] && d.id !== "epic" && d.id !== "gold" && !d.id.startsWith("pvp:") && (!d.id.startsWith("att:") || d.id === "att:dset2") && !d.id.startsWith("fac:") && !/^(hol|holpet):/.test(d.id) && d.id !== "dmfcard" && d.id !== "dmforb" && d.id !== "avmount");
+  const defs = goalDefs(), attFor = defs.filter(d => d.att).map(d => "att:" + d.att); // the attunements of the raids that are locked behind them
+  const raidish = id => id.startsWith("raid:") || attFor.includes(id);
+  const all = defs.filter(d => !d.need && !hasGoal(d.id) && !S.goalsDone[d.id] && d.id !== "epic" && d.id !== "gold" && !d.id.startsWith("pvp:") && (!d.id.startsWith("att:") || d.id === "att:dset2" || attFor.includes(d.id)) && !d.id.startsWith("fac:") && !/^(hol|holpet):/.test(d.id) && d.id !== "dmfcard" && d.id !== "dmforb" && d.id !== "avmount");
   while (S.goals.length < GOAL_AUTO) {
     const left = all.filter(d => !hasGoal(d.id)); if (!left.length) break;
-    const fun = left.filter(x => !x.id.startsWith("raid:"));
-    const d = (!goalWith("raid:") && left.find(x => x.id.startsWith("raid:"))) || (!raidClears("Molten Core") && left.find(x => x.id === "preraid" || x.id === "att:dset2")) || (fun.length ? pick(fun) : left[0]);
+    const fun = left.filter(x => !raidish(x.id));
+    const raidNext = defs.filter(x => x.id.startsWith("raid:")).map(x => left.find(y => y.id === (x.att ? "att:" + x.att : x.id))).find(Boolean); // in raid order, a locked raid's attunement in its place
+    const d = (!S.goals.some(g => raidish(g.id)) && raidNext) || (!raidClears("Molten Core") && left.find(x => x.id === "preraid" || x.id === "att:dset2")) || (fun.length ? pick(fun) : left[0]);
     addGoal(d.id, true);
   }
 }
 // after every task: goals reached, and the hero filling its own slots
 function goalCheck() {
   if (S.level < 60) return;
-  const defs = goalDefs();
+  const defs = goalDefs(), next = [];
   S.goals = S.goals.filter(g => {
     const d = defs.find(x => x.id === g.id);
     if (d && !d.done()) return true;
     S.goalsDone[g.id] = stamp();
     log(`Goal reached: ${d ? d.name : goalName(g.id)}! (${fmtTime(S.time - g.at)} after setting it)`, "ach");
+    if (g.then) next.push(g.then);
     return false;
   });
+  next.forEach(id => addGoal(id)); // a raid goal that waited for its attunement
   if (S.goalAuto) autoGoals();
 }
 // a goal's name even when it's no longer on offer (reached, or the mount bought another way)
