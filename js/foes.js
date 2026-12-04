@@ -332,13 +332,16 @@ function foeAt(f, u, k) {
   return { hp, alive, present, res, hidden: foeHidden(u, k), phase: foePhase(u, k), act: alive ? u.acts[Math.min(k, u.acts.length - 1)] : null, ci: Math.min(k, u.acts.length - 1) };
 }
 // who the enemy is hitting
-// live (the target frame): a tank who has died in this pull no longer holds it, the next living tank (or the hero) does
-function foeTarget(t = S.task, live = false) {
+// at (how far through the pull, 0..1): once the one it's on has died there (t.dead), it turns to the next living
+// tank, then the damage dealers (the hero first), then the healers; without at, whoever it starts on
+function foeTarget(t = S.task, at = null) {
   if (t && t.tgt) return t.tgt; // battlegrounds: whoever they went for
   if (!S.dg || !S.party) return "you";
-  const p = live && t && t.dead ? taskDone(t) : -1, gone = n => p >= 0 && t.dead.some(d => d.name === n && d.at <= p);
-  if (heroRole() === "tank" && !gone(S.name)) return "you";
-  const tank = S.party.find(m => m.role === "tank" && !gone(m.name)); return tank ? tank.name : "you";
+  const all = [{ name: S.name, role: heroRole(), me: true }, ...S.party.filter(m => !t || m.name !== t.afk)];
+  if (!all.some(m => m.role === "tank")) return "you";
+  const gone = m => at != null && t && t.dead && t.dead.some(d => d.name === m.name && d.at <= at);
+  const order = ["tank", "dps", "heal"].flatMap(r => all.filter(m => m.role === r)), m = order.find(x => !gone(x)) || order[0];
+  return m.me ? "you" : m.name;
 }
 // ---------- enemy damage: the enemy's actions decide when the damage lands and how big each hit is ----------
 // what an ability does: m = hit size (a normal swing is 1), aoe hits the whole group, dot ticks over the next few actions
