@@ -23,8 +23,8 @@ function randName(taken) {
   }
   return pick(NAME_A) + pick(NAME_B) + R(9);
 }
-// 5-man: 1/1/3; 20-man: 3 tanks, 5 healers; 40-man: 5 tanks, 12 healers
-const RAID_ROLES = { 5: [1, 1], 20: [3, 5], 40: [5, 12] };
+// 5-man: 1/1/3; 10-man (Upper Blackrock Spire): 2 tanks, 3 healers; 20-man: 3 tanks, 5 healers; 40-man: 5 tanks, 12 healers
+const RAID_ROLES = { 5: [1, 1], 10: [2, 3], 20: [3, 5], 40: [5, 12] };
 // how well geared pickup players are for the content: about level-appropriate in dungeons, about what the
 // raid asks for in raids (Molten Core lightly, Naxxramas heavily), give or take 15% per player
 // a stranger for a role: a class and race of the faction (paladins Alliance, shamans Horde), a free name
@@ -36,7 +36,7 @@ function pugMember(role, taken, faction = S.faction) {
 }
 const contentGear = () => { const ri = S.dg && RAID_INFO[S.dg.name]; return (ri ? ri.gs / 60 : 1) * (0.85 + Math.random() * 0.3); };
 function makeParty(raid) {
-  const size = raid && S.dg && RAID_INFO[S.dg.name] ? RAID_INFO[S.dg.name].size : 5, [nt, nh] = RAID_ROLES[size] || RAID_ROLES[5];
+  const size = raid && S.dg && RAID_INFO[S.dg.name] ? RAID_INFO[S.dg.name].size : (S.dg && DUNGEON_SIZE[S.dg.name]) || 5, [nt, nh] = RAID_ROLES[size] || RAID_ROLES[5];
   const roles = [...Array(nt).fill("tank"), ...Array(nh).fill("heal")]; while (roles.length < size) roles.push("dps");
   roles.splice(roles.indexOf(heroRole()), 1);
   const taken = takenNames(), used = [];
@@ -172,11 +172,14 @@ function fightMoves(t) {
   const aoe = all.filter(m => AOE_MOVE.test(m)), single = all.filter(m => !AOE_MOVE.test(m));
   return { tank: single.length ? single : ["a crushing blow", "a cleave", "a mortal strike", "a knockdown and a beating"], aoe: aoe.length ? aoe : ["a blast that hit everyone", "a stomp", "a whirlwind", "a wave of fire"], spike: all.length ? all : ["a hit out of nowhere", "a charge", "a curse", "a stray add"] };
 }
+// a dungeon for more than five (Upper Blackrock Spire): the bosses hit as hard as the bigger group can take, so a ten-man wipes about as often as a five-man would
+const bigGroup = () => (((S.party ? S.party.length : 4) + 1) / 5) ** BIG_GROUP_X;
+const BIG_GROUP_X = 0.92; // fitted: a ten-man Upper Blackrock Spire wipes about as often as five did
 function bossWipes(t) {
   if (t.k !== "boss") return false;
   if (t.wipe != null) return t.wipe;
   const raid = !!(S.dg && S.dg.raid), p = Math.min(0.95, wipeChance(t) * PREP_BASE[raid ? 1 : 0]);
-  const r = fightCore(fightMembers(t), { pressure: pressureFor(p, raid) * (raid ? 1 : FIVE_ROLE[heroRole()] || 1), aoe: 0.3, moves: fightMoves(t) });
+  const r = fightCore(fightMembers(t), { pressure: pressureFor(p, raid) * (raid ? 1 : (FIVE_ROLE[heroRole()] || 1) * bigGroup()), aoe: 0.3, moves: fightMoves(t) });
   t.wipe = r.wipe;
   t.dead = r.dead.map(d => ({ name: d.name, at: +(0.05 + 0.9 * d.tick / r.ticks).toFixed(3), cause: d.cause || "the boss" }));
   if (r.wipe) { t.left = +r.left.toFixed(2); t.why = fightWhy(t, r, raid); }

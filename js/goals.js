@@ -66,17 +66,18 @@ function addGoal(id, byHero) {
   S.goals.push({ id, at: S.time });
   log(byHero ? `${S.name} sets a new goal: ${d.name}.` : `New goal: ${d.name}.`, "quest");
 }
-// the hero's own picks: the next raid, then whatever takes its fancy. Never PvP (that's the player's call) or the gold goals: left alone, the hero
-// saves for the epic mount at the usual pace (weeks); a player who picks it gets there a few days sooner
+// the hero's own picks: the next raid, then the epic mount, then whatever takes its fancy. Never PvP (that's the player's call) or the fat purse;
+// the other mounts (the Baron's horse, Zul'Gurub, the Frostsaber, the other races') only once the epic mount is bought
+const GOAL_MOUNTS = /^(baron|zg|saber|rep:)/;
 function autoGoals() {
   const defs = goalDefs(), attFor = defs.filter(d => d.att).map(d => "att:" + d.att); // the attunements of the raids that are locked behind them
   const raidish = id => id.startsWith("raid:") || attFor.includes(id);
-  const all = defs.filter(d => !d.need && !hasGoal(d.id) && !S.goalsDone[d.id] && d.id !== "epic" && d.id !== "gold" && !d.id.startsWith("pvp:") && (!d.id.startsWith("att:") || d.id === "att:dset2" || attFor.includes(d.id)) && !d.id.startsWith("fac:") && !/^(hol|holpet):/.test(d.id) && d.id !== "dmfcard" && d.id !== "dmforb" && d.id !== "avmount");
+  const all = defs.filter(d => !d.need && !hasGoal(d.id) && !S.goalsDone[d.id] && d.id !== "gold" && (S.mount >= 2 || !GOAL_MOUNTS.test(d.id)) && !d.id.startsWith("pvp:") && (!d.id.startsWith("att:") || d.id === "att:dset2" || attFor.includes(d.id)) && !d.id.startsWith("fac:") && !/^(hol|holpet):/.test(d.id) && d.id !== "dmfcard" && d.id !== "dmforb" && d.id !== "avmount");
   while (S.goals.length < GOAL_AUTO) {
     const left = all.filter(d => !hasGoal(d.id)); if (!left.length) break;
     const fun = left.filter(x => !raidish(x.id));
     const raidNext = defs.filter(x => x.id.startsWith("raid:")).map(x => left.find(y => y.id === (x.att ? "att:" + x.att : x.id))).find(Boolean); // in raid order, a locked raid's attunement in its place
-    const d = (!S.goals.some(g => raidish(g.id)) && raidNext) || (!raidClears("Molten Core") && left.find(x => x.id === "preraid" || x.id === "att:dset2")) || (fun.length ? pick(fun) : left[0]);
+    const d = (!S.goals.some(g => raidish(g.id)) && raidNext) || (!raidClears("Molten Core") && left.find(x => x.id === "preraid" || x.id === "att:dset2")) || left.find(x => x.id === "epic") || (fun.length ? pick(fun) : left[0]);
     addGoal(d.id, true);
   }
 }
