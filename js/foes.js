@@ -332,11 +332,13 @@ function foeAt(f, u, k) {
   return { hp, alive, present, res, hidden: foeHidden(u, k), phase: foePhase(u, k), act: alive ? u.acts[Math.min(k, u.acts.length - 1)] : null, ci: Math.min(k, u.acts.length - 1) };
 }
 // who the enemy is hitting
-function foeTarget(t = S.task) {
+// live (the target frame): a tank who has died in this pull no longer holds it, the next living tank (or the hero) does
+function foeTarget(t = S.task, live = false) {
   if (t && t.tgt) return t.tgt; // battlegrounds: whoever they went for
   if (!S.dg || !S.party) return "you";
-  if (heroRole() === "tank") return "you";
-  const tank = S.party.find(m => m.role === "tank"); return tank ? tank.name : "you";
+  const p = live && t && t.dead ? taskDone(t) : -1, gone = n => p >= 0 && t.dead.some(d => d.name === n && d.at <= p);
+  if (heroRole() === "tank" && !gone(S.name)) return "you";
+  const tank = S.party.find(m => m.role === "tank" && !gone(m.name)); return tank ? tank.name : "you";
 }
 // ---------- enemy damage: the enemy's actions decide when the damage lands and how big each hit is ----------
 // what an ability does: m = hit size (a normal swing is 1), aoe hits the whole group, dot ticks over the next few actions
