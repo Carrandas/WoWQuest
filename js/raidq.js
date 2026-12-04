@@ -180,7 +180,7 @@ function attDungeon() {
 function attTrip(q) {
   const ks = attKeys().concat(attGoalKeys()).filter(k => attWorking(k) && (attCur(k)[0] === "go" || attCur(k)[0] === "fight"));
   if (!ks.length) return false;
-  const k = ks.find(x => hasGoal("att:" + x)) || ks[0], s = attCur(k);
+  const rg = goalWith("raid:"), k = ks.find(x => hasGoal("att:" + x)) || ks.find(x => rg && rg.id === "raid:" + ATT_CHAINS[x].raid) || ks[0], s = attCur(k);
   if (s[0] === "fight") { q.push(cqFight(`${ATT_CHAINS[k].name}: ${s[1]}`, s[2], s[3] || 60, { ch: k, st: attStep(k) })); return true; }
   q.push({ k: "att", d: `${ATT_CHAINS[k].name}: ${s[1]}`, t: sec(s[2]), ch: k, st: attStep(k) });
   return true;

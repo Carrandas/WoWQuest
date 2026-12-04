@@ -1,6 +1,6 @@
 // Small helpers used everywhere: random picks, escaping, number and money formatting.
 "use strict";
-const VERSION = "1.3.4";
+const VERSION = "1.3.5";
 
 // ---------- tiny helpers ----------
 const R = n => Math.floor(Math.random() * n);
