@@ -265,7 +265,11 @@ const FINISH = {
     S.dq = null;
   },
   dtravel(t) { S.loc = "dungeon"; log(`Entering ${t.dn}.`, "dung"); },
-  trash(t) { if (t.leeroy) log(`${t.leeroy} pulled two packs at once. ${pick(["Somehow everyone lives.", "The healer is not amused.", "\"At least I have chicken.\""])}`, "chat"); if (t.bg) { if (t.wb) wbPvpEnd(t); else bgFightEnd(t); petAfterFight(t, null); friendChatter(); return; } if (!S.dg || !S.dg.raid) gainXp(mobXp(S.level + 1) * 2.4); petAfterFight(t, null); minipetDrops(t.mobs || []); trashLoot(t); friendChatter(); },
+  trash(t) {
+    if (t.leeroy) { // the healer pulling gets other looks than the healer being made to heal it
+      const healer = ((S.party || []).find(m => m.name === t.leeroy) || {}).role === "heal";
+      log(`${t.leeroy} pulled two packs at once. ${pick(healer ? ["Somehow everyone lives.", "The healer, of all people. The tank is not amused.", "\"Don't worry, I'll heal through it.\" They do, barely."] : ["Somehow everyone lives.", "The healer is not amused.", "\"At least I have chicken.\""])}`, "chat");
+    } if (t.bg) { if (t.wb) wbPvpEnd(t); else bgFightEnd(t); petAfterFight(t, null); friendChatter(); return; } if (!S.dg || !S.dg.raid) gainXp(mobXp(S.level + 1) * 2.4); petAfterFight(t, null); minipetDrops(t.mobs || []); trashLoot(t); friendChatter(); },
   boss(t) {
     if (t.foe) t.foe.units.forEach(u => (u.phases || []).forEach(p => { if (p.say) log(p.say, "boss"); }));
     const raid = !!(S.dg && S.dg.raid);
