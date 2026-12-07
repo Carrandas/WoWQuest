@@ -382,7 +382,7 @@ function renderQuests() {
   $("quests").innerHTML = renderGoals() + (qs.join("") || `<li><span class="empty">no quests right now</span></li>`);
 }
 function renderLog() {
-  $("log").innerHTML = S.log.map(l => `<li class="${l.k}${l.id > lastLogId && lastLogId ? " fresh" : ""}"><time>${fmtTime(l.t)}</time><span>${esc(l.txt)}</span></li>`).join("");
+  $("log").innerHTML = S.log.map(l => `<li class="${l.k}${l.id > lastLogId && lastLogId ? " fresh" : ""}"><time>${fmtTime(l.t)}</time><span>${esc(l.txt).replace(/⟦(\d):([^⟧]*)⟧/g, '<b class="q$1">$2</b>')}</span></li>`).join("");
   lastLogId = S.log.length ? S.log[0].id : 0;
 }
 // the names on the three progress meters (their bars move in renderBars)

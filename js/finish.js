@@ -21,14 +21,46 @@ function trashLoot(t) {
   const d = instanceRow(S.dg.name);
   if (!raid && d && Math.random() < 0.04) gain(makeItem(pick(SLOTS), clamp(Math.round((d.min + d.max) / 2), 1, 60), 2), `A ${pick(t.mobs || ["mob"])} dropped`);
 }
-function lootDrop(dn, boss) {
+// an item in a chronicle line, drawn in its quality's colour (renderLog)
+const lootTok = (name, q) => `⟦${q}:${name}⟧`;
+// a boss's share of an instance's loot table: named items ("Smite's Mighty Hammer") only drop from the boss they are named after
+function bossPools(d, boss, list) {
+  const keys = b => b.replace(/'s?\b/g, "").split(/[ ,.]+/).filter(w => w.length > 3 && !/^(the|Lord|Lady|Baron|Captain|High|King|Prince|Commander|General|Master|Emperor|Doctor|Instructor|Chief|Witch|Overlord|Houndmaster|Interrogator|Inquisitor)$/.test(w));
+  const owner = x => d.bosses.find(b => keys(b).some(w => x.name.replace(/'s?\b/g, "").includes(w)));
+  return { mine: list.filter(x => owner(x) === boss), free: list.filter(x => !owner(x)) };
+}
+// a set piece of the instance's tier for someone else in the raid
+function memberSetPiece(c, tier) {
+  const set = SETS[c] && SETS[c][tier], arm = CLASSES[c] && CLASSES[c].armor[1]; if (!set || !arm) return null;
+  return (SETSHORT[set] || set) + " " + ARMOR_BASE[arm][pick(SET_SLOTS[tier] || SET_SLOTS[0])];
+}
+// a boss is down: the loot and who got it, on one line ("Loot from Lucifron: ... to Tankenstein (40 DKP), ...").
+// The hero's own roll (lootDrop) is one of the drops now and then; the rest goes to the group (guildLoot in a guild raid)
+function bossLoot(t, raid, heroRoll) {
+  const drops = [], later = [], d = instanceRow(t.dn);
+  if (heroRoll) lootDrop(t.dn, t.boss, drops, later);
+  if (raid && S.guild) guildLoot(t.dn, t.boss, drops);
+  else if (d && S.party && S.party.length) {
+    const ri = RAID_INFO[t.dn], big = (DUNGEON_SIZE[t.dn] || 5) > 5;
+    const n = ri ? (ri.size === 40 ? 3 : 2) : (big ? 2 : 1) + (!drops.length && Math.random() < 0.3 ? 1 : 0) - (drops.length && !big && Math.random() < 0.7 ? 1 : 0);
+    const { mine, free } = bossPools(d, t.boss, d.loot.filter(x => !LEGENDARY[x.name]));
+    let used = drops.join("");
+    for (let i = 0; i < n; i++) {
+      const fresh = p => p.filter(x => !used.includes(x.name)); // no item twice off one boss
+      const pool = fresh(mine).length && Math.random() < 0.7 ? fresh(mine) : fresh(free).length ? fresh(free) : fresh(mine); if (!pool.length) break;
+      const w = pick(S.party), q = ri ? (ri.size === 20 && Math.random() < 0.5 ? 3 : 4) : 3, name = pick(pool).name;
+      used += name;
+      drops.push(`${lootTok(name, q)} to ${w.name} (${ri ? "Need" : pick(["Need", "Need", "Greed"])} ${40 + R(61)})`);
+    }
+  }
+  if (drops.length) log(`Loot from ${t.boss}: ${drops.join(", ")}.`, "loot");
+  later.forEach(f => f());
+}
+function lootDrop(dn, boss, drops, later) {
   const d = instanceRow(dn); if (!d) return;
   const raid = RAIDS.includes(d) || !!RAID_INFO[dn], caster = isCaster(); // world bosses count as raids
   const fits = d.loot.filter(x => !x.tag || (x.tag === "c") === caster);
-  // named items ("Smite's Mighty Hammer") only drop from the boss they are named after
-  const keys = b => b.replace(/'s?\b/g, "").split(/[ ,.]+/).filter(w => w.length > 3 && !/^(the|Lord|Lady|Baron|Captain|High|King|Prince|Commander|General|Master|Emperor|Doctor|Instructor|Chief|Witch|Overlord|Houndmaster|Interrogator|Inquisitor)$/.test(w));
-  const owner = x => d.bosses.find(b => keys(b).some(w => x.name.replace(/'s?\b/g, "").includes(w)));
-  const mine = fits.filter(x => owner(x) === boss), free = fits.filter(x => !owner(x));
+  const { mine, free } = bossPools(d, boss, fits);
   const pool = mine.length && Math.random() < 0.7 ? mine : free.length ? free : mine;
   const ri = RAID_INFO[dn], r = Math.random();
   const dropIlvl = () => ri ? ri.ilvl[0] + R(ri.ilvl[1] - ri.ilvl[0] + 1) : Math.round((d.min + d.max) / 2) + 3;
@@ -48,24 +80,27 @@ function lootDrop(dn, boss) {
   }
   if (!it) return;
   if (dramaLoot(it)) return; // the loot council has other plans (drama.js)
+  const tok = lootTok(it.name, it.q);
   // no upgrade: the hero passes (or rolls Greed when nobody needs it) instead of rolling Need
   if (power(it) <= power(S.equip[it.slot])) {
     const taker = S.party && S.party.length ? pick(S.party).name : null;
     if (taker && Math.random() < 0.75) {
-      log(`${boss} dropped ${it.name}. ${S.name} passes, ${taker} wins it on Need.`, "loot" + it.q);
-      if (!S.dg.raid && it.q >= 3 && !isFriend(taker) && Math.random() < 0.15) ninjaLeave(taker); // and off they go
+      drops.push(`${tok} to ${taker} (Need, ${S.name} passes)`);
+      if (!S.dg.raid && it.q >= 3 && !isFriend(taker) && Math.random() < 0.15) later.push(() => ninjaLeave(taker)); // and off they go
       return;
     }
-    log(`${boss} dropped ${it.name}. Everyone rolls Greed, and ${S.name} wins it with a ${40 + R(61)}: one for the vendor.`, "loot" + it.q);
+    drops.push(`${tok} to you (everyone Greeds, you win with a ${40 + R(61)}: one for the vendor)`);
     addBag({ name: it.name, val: sellValue(it), q: it.q });
     return;
   }
   const nd = S.level < 60 && S.dg && !S.dg.raid && partyPers("need"); // while levelling: the pre-raid set at 60 stays the hero's
-  if (nd && Math.random() < 0.2) { log(`${boss} dropped ${it.name}. ${nd.name} rolls Need too and wins with a 98: "it's for my offspec".`, "loot" + it.q); return; }
+  if (nd && Math.random() < 0.2) { drops.push(`${tok} to ${nd.name} (rolls Need too and wins with a 98: "it's for my offspec")`); return; }
   const bid = heroBid(); // guild raids: bought with DKP
-  log(bid != null ? `${boss} dropped ${it.name}. You win it for ${bid} DKP.` : `${boss} dropped ${it.name}. Rolled Need: ${60 + R(41)}.`, "loot" + it.q);
-  const de = dungeonEntry(dn); if (!de.loot.some(x => x.n === it.name)) de.loot.unshift({ n: it.name, q: it.q }); if (de.loot.length > 6) de.loot.length = 6;
-  gain(it, "Won");
+  drops.push(bid != null ? `${tok} to you (${bid} DKP)` : `${tok} to you (Need ${60 + R(41)})`);
+  later.push(() => {
+    const de = dungeonEntry(dn); if (!de.loot.some(x => x.n === it.name)) de.loot.unshift({ n: it.name, q: it.q }); if (de.loot.length > 6) de.loot.length = 6;
+    gain(it, "Won");
+  });
 }
 
 
@@ -259,17 +294,16 @@ const FINISH = {
       l.killed = S.dg.killed; S.bossKills[t.boss] = (S.bossKills[t.boss] || 0) + 1;
       if (first) { log(`First kill: ${t.boss}!`, "ach"); serverFirst(t.boss); chatEvent("firstkill", t.boss); }
       if (S.guild) S.guild.wipes = 0;
-      guildLoot(t.dn, t.boss);
     }
     log(`${t.boss} has been defeated.${fightDeaths(t)}`, "boss");
+    // a boss drops a few items for the whole group: in a raid the hero only now and then gets one
+    bossLoot(t, raid, Math.random() < (raid ? RAID_INFO[t.dn].size === 20 ? 0.2 : 0.12 : 0.4));
     const tc = partyPers("theory"); if (tc && Math.random() < (raid ? 0.15 : 0.35)) log(`${tc.name} links the damage meter: "${pick([`${1 + R(6)}% behind the ${pick(facClasses()).toLowerCase()}, lag`, "new personal best!", "my rotation was off, again", "that's with two deaths, so it doesn't count"])}"`, "chat");
     wbBossKill(t.boss); // a head for the city gates
     facBoss(t.dn, t.boss); // reputation from raid bosses
     if (raid) resLine(t.boss); // resistance gear for the bosses that check it
     (S.dq || []).filter(x => !x.done && x.boss === t.boss).forEach(x => { x.done = true; log(`Objective complete: ${x.obj} ("${x.name}").`, "quest"); });
     gainXp(mobXp(S.level + 2) * 5); petAfterFight(t, null); minipetDrops([t.boss]); mountDrops(t.boss, t.dn);
-    // a boss drops a few items for the whole group: in a raid the hero only now and then gets one
-    if (Math.random() < (raid ? RAID_INFO[t.dn].size === 20 ? 0.2 : 0.12 : 0.4)) lootDrop(t.dn, t.boss);
   },
   buff(t) { applyBuff(t.b); },
   gather(t) { finishGather(t); },
