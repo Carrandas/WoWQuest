@@ -263,21 +263,31 @@ function guildDungeonGear() {
   all.forEach(m => { if (Math.random() < ch) gearUp(m, 0.02, S.level >= 60 ? 1.35 : 1.3); });
 }
 // a raid boss down: DKP for everyone there, and the loot the hero didn't get goes to the highest bidder who needs it
-function guildLoot(dn, boss) {
+// (each item goes on the boss's loot line, `drops`: bossLoot in finish.js)
+function guildLoot(dn, boss, drops) {
   const g = S.guild, ri = RAID_INFO[dn], d = instanceRow(dn); if (!g || !ri || !S.party) return;
   const here = S.party.map(m => guildMember(m.name)).filter(Boolean);
   here.forEach(m => m.dkp = (m.dkp || 0) + DKP_BOSS); g.dkp = (g.dkp || 0) + DKP_BOSS;
   const cap = ri.gs / 60 + 0.3; // a raid's loot lifts its raiders a bit past what it asks for
+  const { mine, free } = bossPools(d, boss, d.loot.filter(x => !LEGENDARY[x.name])), used = [], won = [];
   for (let i = 0, n = ri.size === 40 ? 3 : 2; i < n; i++) {
-    const want = here.filter(m => memberGear(m) < cap); if (!want.length) break;
-    const bids = Array.from({ length: Math.min(5, want.length) }, () => pick(want)), w = bids.reduce((a, b) => ((b.dkp || 0) > (a.dkp || 0) ? b : a));
-    const bid = Math.min(w.dkp || 0, Math.max(10, Math.round((w.dkp || 0) * (0.3 + Math.random() * 0.4))));
-    w.dkp = (w.dkp || 0) - bid; gearUp(w, 0.04, cap);
-    if (i || (!isFriend(w.name) && Math.random() > 0.4)) continue; // one line per boss at most: always for a friend
-    const items = d.loot.filter(x => !LEGENDARY[x.name]); if (!items.length) continue;
-    const item = pick(items).name;
-    log(bid ? `[Loot] ${w.name} wins ${item} for ${bid} DKP.` : `[Loot] ${w.name} gets ${item}: nobody else needed it.`, "loot4");
-    g.loot.unshift({ who: w.name, item, bid, boss }); if (g.loot.length > 6) g.loot.length = 6;
+    const want = here.filter(m => memberGear(m) < cap && !won.includes(m)); // one item per raider per boss
+    // nobody needs it any more: it goes for free, or to the enchanter to disenchant
+    const w = want.length ? Array.from({ length: Math.min(5, want.length) }, () => pick(want)).reduce((a, b) => ((b.dkp || 0) > (a.dkp || 0) ? b : a)) : null;
+    const bid = w ? Math.min(w.dkp || 0, Math.max(10, Math.round((w.dkp || 0) * (0.3 + Math.random() * 0.4)))) : 0;
+    if (w) { w.dkp = (w.dkp || 0) - bid; gearUp(w, 0.04, cap); won.push(w); }
+    // what it was: a set piece for the winner's class, or one of the boss's own items (no repeats when there are others)
+    const wc = w ? w.cls : (pick(S.party) || {}).cls, q = ri.size === 20 && Math.random() < 0.5 ? 3 : 4;
+    let item = ri.set != null && Math.random() < 0.45 ? memberSetPiece(wc, boss === "Onyxia" || boss === "Ragnaros" ? 2 : ri.set) : null;
+    const tq = item ? 4 : q;
+    if (!item) {
+      const pool = [mine, free].map(p => p.filter(x => !used.includes(x.name))).find((p, k) => p.length && (k || Math.random() < 0.7)) || mine.concat(free);
+      if (!pool.length) continue;
+      item = pick(pool).name;
+    }
+    used.push(item);
+    drops.push(w ? `${lootTok(item, tq)} to ${w.name} (${bid ? bid + " DKP" : "free"})` : `${lootTok(item, tq)} (nobody needs it: disenchanted)`);
+    if (w) { g.loot.unshift({ who: w.name, item, bid, boss }); if (g.loot.length > 6) g.loot.length = 6; }
   }
 }
 // the hero's own raid loot is bought with DKP too (null outside a guild raid: then it's a Need roll)
