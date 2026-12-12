@@ -1,7 +1,7 @@
 // World and guild chat, in its own panel under the chronicle: General for the zone (people looking for help, dumb
 // jokes, Barrens chat), Trade in the capitals (spammed without end: WTS, WTB, enchanters, gold sellers, guild
 // recruiting), LookingForGroup (dungeons for the hero's level), Guild (the roster's personalities: grats, raid
-// invites and raid talk, dungeon and PvP talk, DKP, jokes, real life) and whispers (friends asking to group up, gold
+// invites and raid talk, dungeon and PvP talk, DKP, jokes, real life, whole conversations: guildtalk.js) and whispers (friends asking to group up, gold
 // sellers, beggars). Lines come on a timer per channel and from the game's events (chatEvent: a ding, an epic, a first
 // kill, a wipe, the raid forming, a friend asking to come along). Saved with the hero (S.chatLog: the last CHAT_MAX lines,
 // none older than a game day),
@@ -12,7 +12,7 @@ const CHAT_MAX = 100, CHAT_AGE = DAY;
 const chatLog = () => S.chatLog || (S.chatLog = []);
 let chatDirty = true, chatTab = "all";
 // its own random numbers (gameplay rolls stay exactly as they were)
-let chatSeed = 0x2545f491;
+let chatSeed = 0x2545f491, chatMixed = false;
 const cr = () => { chatSeed = (chatSeed + 0x6D2B79F5) | 0; let t = Math.imul(chatSeed ^ (chatSeed >>> 15), 1 | chatSeed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const cpick = a => a[Math.floor(cr() * a.length)];
 const cR = n => Math.floor(cr() * n);
@@ -85,33 +85,6 @@ function genLfg() {
 function guildRaids() {
   return RAIDS.filter(r => { const i = RAID_INFO[r.name]; return raidClears(r.name) > 0 || ((!i.need || raidClears(i.need) >= (i.needClears || 1)) && aqOpen(r.name)); });
 }
-// lines that name a raid's boss wait for that raid
-const RAID_TALK = [[/Rag\b|Aqual/, "Molten Core"], [/Vael/, "Blackwing Lair"], [/\bOny\b/, "Onyxia's Lair"]];
-const GUILD_LINES = {
-  any: ["anyone up for {dn}?", "LF 2 more for a guild {dn} run", "morning all", "night all, gtg", "lol", "brb", "afk dinner", "back", "anyone have a spare {mat}?", "grats on the mount!", "who's online?", "anyone want to quest together?", "my internet died, sorry", "on my alt for a bit", "sry late, traffic"],
-  sixty: ["{raid} tonight, invites at 7 server time", "remember your fire res for Rag", "who has the Aqual Quintessence?", "DKP standings are up on the forum", "loot council decided, deal with it", "who still needs [{epic}]?", "{n} is in DKP minus again lol", "pls bring flasks and pots tonight", "Vael is going to be a pain", "we need more healers for {raid}", "can someone summon me to Blackrock Mountain?", "anyone farming Black Lotus?", "AV anyone?", "WSG premade in 10, need 2", "made rank 10 finally", "honor grind is killing me", "{foe} are raiding Southshore again", "who's coming to {raid}?", "Ony reset tomorrow, don't forget"],
-  joke: ["how many {cls}s does it take to change a lightbulb? none, they just need a buff", "Leeroy would've pulled it already", "if at first you don't succeed, blame the healer", "i'm not lagging, i'm strategically delayed", "/roll for who explains the fight to the new guy"],
-};
-const HELPFUL = { Mage: ["anyone need water? i have 40", "need a portal? free for guildies"], Warlock: ["need a summon? i'm at the stone", "anyone want a healthstone?"], Priest: ["need Fortitude? whisper me"], Druid: ["anyone want Mark of the Wild?"], Paladin: ["need a blessing?"], Shaman: ["need a Windfury totem in your group?"] };
-const PERS_CHAT = { leeroy: ["lets just pull it", "how hard can it be"], late: ["omw, 5 min", "sry late"], pets: ["look at my new pet!", "anyone selling a Bombay Cat?"], joker: ["knock knock", "who needs a healer when you have bandages"], afk: ["brb door", "sry was afk"], helpful: ["need help with anything?"], need: ["can i roll on that? it's an upgrade", "oops, wrong button"], chatty: ["so my alt got a new sword today, let me tell you about it", "did i ever tell you about my first epic?", "anyway, as i was saying", "ok so funny story"],
-  leader: ["remember: kill order is skull, then cross", "good job last night everyone", "who needs what from the next run? make a list"], crafter: ["anyone need bags? i have the mats", "can craft that for you, bring mats", "skill up! 225 now"],
-  pvper: ["AV anyone?", "WSG premade in 10, need 2", "who wants to go world pvp in Tarren Mill?", "made a new rank this week"], newbie: ["what's a pst?", "how do i train my talents?", "what does the yellow ! mean?", "is it normal that my pet ran off?"],
-  theory: ["did 412 dps on that boss, the rogues are 3% behind me", "you're all using the wrong talents lol", "posted a spreadsheet on the forum"], drama: ["i'm not saying the loot council is rigged, but…", "can't believe the officers did that", "fine. FINE."] };
-function genGuild() {
-  let g = guildie(); if (!g) return null;
-  const ch = guildies().filter(m => m.pers === "chatty"); if (ch.length && cr() < 0.3) g = ch[cR(ch.length)]; // the chatty ones talk the most
-  const sub = s => s.replace("{dn}", (cpick(levelDungeons()) || { abbr: "Strat" }).abbr).replace("{mat}", cpick(Object.values(MATS).flat())).replace("{raid}", (cpick(guildRaids()) || { abbr: "MC" }).abbr)
-    .replace("{epic}", anyItem()).replace("{n}", (guildie() || g).name).replace("{cls}", cpick(facClasses()).toLowerCase()).replace("{foe}", foeSide());
-  const r = cr();
-  if (r < 0.15 && g.pers === "helpful" && HELPFUL[g.cls] && cr() < 0.6) return [g, cpick(HELPFUL[g.cls])];
-  if (r < 0.15 && PERS_CHAT[g.pers]) return [g, cpick(PERS_CHAT[g.pers])];
-  if (r < 0.25) return [g, sub(cpick(GUILD_LINES.joke))];
-  const gr = guildRaids().map(r => r.name);
-  const sixty = GUILD_LINES.sixty.filter(s => (!/\{raid\}/.test(s) || gr.length) && RAID_TALK.every(([re, n]) => !re.test(s) || gr.includes(n)));
-  let line = sub(cpick(S.level >= 60 && cr() < 0.65 ? sixty : GUILD_LINES.any));
-  for (let k = 0; k < 4 && /summon me/.test(line) && g.cls === "Warlock"; k++) line = sub(cpick(GUILD_LINES.any));
-  return [g, line];
-}
 function genWhisper() {
   const r = cr();
   if (r < 0.4 && S.friends.length) { const f = cpick(S.friends), d = cpick(levelDungeons());
@@ -151,6 +124,28 @@ const REPLIES = [
   [/^night all/, 0.8, ["night", "gn", "night!", "o/"]],
   [/tonight, invites/, 0.8, ["+1", "will be there", "can't tonight, sorry", "late, 15 min"]],
   [/how many .* lightbulb|blame the healer|strategically delayed|Leeroy would/, 0.7, ["lol", "haha", "/groan", "rofl"]],
+  [/^ding/, 0.9, ["grats!", "gz", "grats :)", "gz!!", "nice"]],
+  [/happy birthday/, 0.9, ["happy birthday!!", "hb!", "cake in {cap}", "how old? 60?"]],
+  [/ganked|camping the road/, 0.7, ["where? omw", "classic", "go around", "revenge time", "that's the same one that got me"]],
+  [/^does anyone actually read/, 0.8, ["no", "there's text?", "every word. don't judge", "i read the rewards"]],
+  [/undercut me/, 0.7, ["that was me, sorry", "1 copper is 1 copper", "war. this is war"]],
+  [/forgot to repair|armor is broken/, 0.6, ["again?", "naked run then", "there's a vendor right there"]],
+  [/what's everyone eating/, 0.8, ["pizza", "conjured bread", "cereal. it's fine", "leftovers"]],
+  [/3am|one more quest|work in 5 hours/, 0.6, ["that's what you said yesterday", "sleep is for the weak", "same", "go to bed lol"]],
+  [/bank is full|bags are full/, 0.5, ["sell the junk", "you don't need 4 fishing poles", "get bigger bags", "that's what alts are for"]],
+  [/^elite quest in|quests are piling up|i'll tip/, 0.7, ["i'm in", "need that too, inv", "give me 10 min", "after dinner?"]],
+  [/still no \[|will drop this week/, 0.6, ["it dropped when you were away", "never lucky", "next week for sure", "stop saying its name"]],
+  [/wiped all night|recruiting our healers/, 0.7, ["lol", "couldn't happen to nicer people", "be nice", "they asked me too"]],
+  [/respec number/, 0.6, ["just pick one", "the trainer sends you a card at christmas", "lol"]],
+  [/mrglgl/i, 0.8, ["mrglglgl", "mrgl?", "stop", "i have flashbacks now"]],
+  [/^knock knock/, 0.9, ["no", "not again", "nobody's home", "/ignore"]],
+  [/still buffing|a shortcut|so i pulled|i am the plan/, 0.8, ["oh no", "please don't", "where are you. WHERE ARE YOU", "someone stop them"]],
+  [/wrong boat|it was TODAY|different server time/, 0.8, ["of course", "every time lol", "never change", "we saved you a spot. it's the bench"]],
+  [/i'm taking a break|know exactly what they did|i'm not mad|seen the screenshots/, 0.7, ["here we go", "/popcorn", "what happened?", "take it to whispers pls"]],
+  [/long story short|ok so funny story|^hello\? anyone|won't believe who/, 0.7, ["go on", "oh no", "is it the murloc one?", "we're listening. sort of"]],
+  [/spreadsheet|tooltip is lying/, 0.6, ["nerd <3", "i trust the spreadsheet", "my brain hurts", "link?"]],
+  [/second action bar|who is Skull|sold my hearthstone|armor red|need and greed/, 0.9, ["lol, never change", "i'll show you, inv", "oh you sweet summer child", "i asked the same thing once, don't worry"]],
+  [/a raid boss$|with authority|floor time|i adopt$|cry for help|state of mind|free trip to|so did you$|just get sleepy|no buffs\? lunch|took my candle|hits the door/, 0.7, ["lol", "haha", "rofl", "/groan", "true though"]],
   [/look at my new pet/, 0.6, ["cute", "where did you get it?", "nice"]],
   [/my alt/, 0.5, ["nobody cares about your alt", "lol", "what class?"]],
 ];
@@ -176,6 +171,7 @@ const CHAT_GAP = { general: [40, 130], trade: [12, 40], lfg: [100, 260], guild: 
 const chatNext = {};
 function chatTick() {
   if (!S || !S.time) return;
+  if (!chatMixed) { chatMixed = true; chatSeed ^= S.time | 0; } // another start each time, or every visit would hear the same chat
   const now = S.time, where = S.loc, inRaid = !!(S.dg && S.dg.raid);
   // the replies that are due (dropped if the hero has gone somewhere they can't be heard)
   for (let i = 0; i < chatPending.length;) { const p = chatPending[i]; if (p.at > now) { i++; continue; } chatPending.splice(i, 1); if (now - p.at < 5 * MIN) chatSay(p.ch, p.who, p.txt, p.cls, p.to); }
@@ -190,7 +186,7 @@ function chatTick() {
     chatNext[ch] = now + (gap[0] + cr() * (gap[1] - gap[0])) * 1000 * (where === "city" || ch === "guild" ? 1 : 1.6);
     if (mute) continue;
     const line = ch === "general" ? genGeneral() : ch === "trade" ? genTrade() : ch === "lfg" ? genLfg() : ch === "guild" ? genGuild() : genWhisper();
-    if (line) { chatSay(ch, line[0].name, line[1], line[0].cls); chatReplies(ch, line[0].name, line[1]); if (ch === "whisper") whisperBack(line[0].name, line[1]); }
+    if (line) { chatSay(ch, line[0].name, line[1], line[0].cls); if (!line[2]) chatReplies(ch, line[0].name, line[1]); if (ch === "whisper") whisperBack(line[0].name, line[1]); }
     if (ch === "trade" && line && cr() < 0.3) chatNext[ch] = now + 3000; // the spam comes in bursts
   }
 }
@@ -198,14 +194,14 @@ function chatTick() {
 // ---------- the game's events ----------
 function chatEvent(kind, x) {
   if (!S) return;
-  const g = () => guildie(), grats = () => cpick(["grats!", "gz", "grats :)", "GZ!!", "nice, grats", "grats mate"]);
+  const g = () => guildie(), grats = () => cpick(["grats!", "gz", "grats :)", "GZ!!", "nice, grats", "grats mate", "woo!", "gratz", "big gz", "\\o/", "well deserved", "congrats!", "gz gz gz", "grats, drinks on you"]);
   const several = (n, f) => { const said = []; for (let i = 0; i < n; i++) { const m = g(); if (!m) continue; let s = f(); for (let k = 0; k < 4 && said.includes(s); k++) s = f(); said.push(s); chatSay("guild", m.name, s, m.cls); } };
   if (kind === "level" && x === 60) { const nb = S.friends.find(f => f.pers === "newbie"); if (nb) chatPending.push({ at: S.time + 20000, ch: "whisper", who: nb.name, cls: nb.cls, txt: "grats on 60!! thanks for being so patient with me all the way, i learned a lot" }); }
-  if (kind === "level" && S.guild) several(x === 60 ? 4 : cR(3), () => x === 60 ? cpick(["GRATS ON 60!!", "welcome to 60!", "grats! now the real game starts", "gz, see you in MC"]) : grats());
+  if (kind === "level" && S.guild) several(x === 60 ? 4 : cR(3), () => x === 60 ? cpick(["GRATS ON 60!!", "welcome to 60!", "grats! now the real game starts", "gz, see you in MC", "SIXTY!!!", "about time :)", "grats! go get some sleep", "one of us, one of us"]) : grats());
   if (kind === "epic" && S.guild) several(2 + cR(2), grats);
-  if (kind === "firstkill" && S.guild) several(4, () => cpick(["GG!!!", "finally!", "grats all!", "WOOOO", `${x} down!`, "gg, screenshot!"]));
-  if (kind === "wipe" && S.guild && S.dg && S.dg.raid) several(2 + cR(2), () => cpick(["rez pls", "who pulled?", "release and run back", "healers oom?", "again, we got this", "wipe it", "nice threat, tank"]));
-  if (kind === "raidinv" && S.guild) { const o = g(); if (o) chatSay("guild", o.name, `Invites going out for ${x}, be at the stone in 10`, o.cls); several(2, () => cpick(["inv pls", "+1 inv", "omw", "can i get a summon?"])); }
+  if (kind === "firstkill" && S.guild) several(4, () => cpick(["GG!!!", "finally!", "grats all!", "WOOOO", `${x} down!`, "gg, screenshot!", "my hands are shaking", "i was dead but GG", "neighbours are awake now", "nobody release, screenshot first!", "best guild", "that took years off my life"]));
+  if (kind === "wipe" && S.guild && S.dg && S.dg.raid) several(2 + cR(2), () => cpick(["rez pls", "who pulled?", "release and run back", "healers oom?", "again, we got this", "wipe it", "nice threat, tank", "my bad", "that was lag, i swear", "who stood in it?", "so close!", "soulstone up?", "run back, buff, again", "ok what did we learn", "i blame the hunters"]));
+  if (kind === "raidinv" && S.guild) { const o = g(); if (o) chatSay("guild", o.name, `Invites going out for ${x}, be at the stone in 10`, o.cls); several(2, () => cpick(["inv pls", "+1 inv", "omw", "can i get a summon?", "repairing, 2 min", "here, buffed, caffeinated", "one sec, bank", "inv, on my main"])); }
   if (kind === "whisper") {
     chatSay("whisper", x.name, x.txt, x.cls);
     whisperBack(x.name, x.txt);
