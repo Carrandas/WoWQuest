@@ -186,7 +186,7 @@ const WB_FINISH = {
 function wbRender() {
   if (S.level < 60) return "";
   const w = S.wb, rows = Object.values(w.up).map(u => { const ri = RAID_INFO[u.who], ok = ri && gearScore() >= ri.gs;
-    return `<li class="goal"><div class="gl"><b>${esc(u.who)} is up <span class="ilvl">(${esc(u.zone)})</span></b><small>${ok ? `At ${esc(u.spot)}. The raid goes on the next free evening, if nobody beats it there.` : `At ${esc(u.spot)}. Needs gear score ${ri.gs} (yours: ${Math.round(gearScore())})`}</small></div></li>`; });
+    return `<li class="goal"><div class="gl"><b>${esc(u.who)} is up <span class="ilvl">(${esc(u.zone)})</span></b><small>${ok ? `At ${esc(u.spot)}. The raid goes on the next free evening, if nobody beats it there.` : `At ${esc(u.spot)}. Needs gear score ${ri.gs} (yours: ${gsShown()})`}</small></div></li>`; });
   const n = wbKills();
   if (n || w.tagLost || w.pvpWon) rows.push(`<li class="goal"><div class="gl"><b>${n} world boss${n === 1 ? "" : "es"} killed</b><small>${Object.keys(w.kills).map(k => `${esc(k)} ×${w.kills[k]}`).join(", ") || "none yet"}${w.tagLost ? ` · ${w.tagLost} lost to another guild's tag` : ""}${w.pvpWon + w.pvpLost ? ` · fights with the ${foeSide()} over one: ${w.pvpWon} won, ${w.pvpLost} lost` : ""}</small></div></li>`);
   return rows.length ? `<li class="qhead">World bosses</li>` + rows.join("") : "";

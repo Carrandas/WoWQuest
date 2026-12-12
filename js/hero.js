@@ -89,6 +89,7 @@ function weakestSlot() { let slot = SLOTS[0]; SLOTS.forEach(s => { if (power(S.e
 // gear for the level: about 1 when it's level-appropriate
 const gearFor = () => clamp(gearScore() / Math.max(1, S.level), 0.5, 1.4);
 function gearScore() { let n = 0, s = 0; for (const k of SLOTS) { const it = S.equip[k]; s += it ? power(it) + enchBonus(it) * QMULT[it.q] : 0; n++; } return s / n; }
+const gsShown = () => Math.floor(gearScore()); // on screen: rounded down, so a raid never asks for the score it shows
 
 // ---------- spells & level ups ----------
 function trainSpells() {

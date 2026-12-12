@@ -34,7 +34,7 @@ function goalDefs() {
   if (!hasMount("Deathcharger's Reins")) out.push({ id: "baron", name: "Deathcharger's Reins", what: "Run Stratholme again and again for Baron Rivendare's horse. One in a hundred: a week, or months.",
     prog: () => [0, null], txt: () => `${bk("Baron Rivendare")} Baron kills`, done: () => hasMount("Deathcharger's Reins") });
   if (!hasMount("Swift Zulian Tiger") && !hasMount("Swift Razzashi Raptor")) out.push({ id: "zg", name: "A Zul'Gurub mount", what: "Raid Zul'Gurub every reset for Thekal's tiger or Mandokir's raptor. One in a hundred each.",
-    need: gearScore() < RAID_INFO["Zul'Gurub"].gs ? `Needs gear score ${RAID_INFO["Zul'Gurub"].gs} (yours: ${Math.round(gearScore())})` : null,
+    need: gearScore() < RAID_INFO["Zul'Gurub"].gs ? `Needs gear score ${RAID_INFO["Zul'Gurub"].gs} (yours: ${gsShown()})` : null,
     prog: () => [0, null], txt: () => `${bk("High Priest Thekal") + bk("Bloodlord Mandokir")} kills of Thekal and Mandokir`, done: () => hasMount("Swift Zulian Tiger") || hasMount("Swift Razzashi Raptor") });
   if (S.faction === "Alliance" && !hasMount("Winterspring Frostsaber")) out.push({ id: "saber", name: "Winterspring Frostsaber", what: "Quest in Winterspring day after day for the Wintersaber Trainers. About ten days.",
     prog: () => [S.wintersaber || 0, WINTERSABER_EXALTED], txt: () => `${S.wintersaber || 0} of ${WINTERSABER_EXALTED} quests`, done: () => hasMount("Winterspring Frostsaber") });
