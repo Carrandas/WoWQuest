@@ -548,6 +548,18 @@ let uiTab = "log";
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const shortPlayed = ms => { const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m % 60}m`; };
 const when = (at, L, p, pre) => at ? `${fmtDate(at)}${L ? " · level " + L : ""}${p != null ? " · " + shortPlayed(p) + " played" : ""}` : pre === "prof" ? "earned before profession achievements existed" : "earned before the journal existed";
+// a raid in the Dungeons tab at 60: can it go, how far is it this lockout, what does it still need. { txt, tag, ready, on }
+function raidStatus(d) {
+  const n = d.name, l = raidLock(n), k = raidKilled(n), of = d.bosses.length, wait = raidWait(n), chain = attChain(n), left = [];
+  const saved = l && k ? `${k} of ${of} bosses down, resets in ${shortPlayed(l.at + RAID_INFO[n].lock * DAY - S.time)}` : "";
+  if (S.dg && S.dg.raid && S.dg.name === n) return { txt: `${S.dg.killed} of ${of} bosses down`, tag: "now", on: true };
+  if (chain && !attDone(chain)) left.push(`the attunement (${attStep(chain)} of ${ATT_CHAINS[chain].steps.length} steps)`);
+  left.push(...raidNeeds(n));
+  if (left.length) return { txt: `${saved ? saved + " · " : ""}Needs ${left.join(", ")}`, tag: "locked" };
+  if (raidLocked(n)) return { txt: `Cleared this lockout, opens again in ${shortPlayed(wait)}`, tag: shortPlayed(wait), ready: true };
+  if (wait) return { txt: `${saved ? saved + " · " : ""}Raided today, can go again in ${shortPlayed(wait)}`, tag: shortPlayed(wait), ready: true };
+  return { txt: saved || `All ${of} bosses up`, tag: "ready", ready: true };
+}
 function renderJournal() {
   const shown = ACH.filter(a => !a.show || a.show()), got = shown.filter(a => S.ach[a.id]);
   const r = route(), legs = [...new Set(r.map(l => l.z))], extra = S.zones.filter(e => !legs.includes(e.z));
@@ -586,9 +598,13 @@ function renderJournal() {
   } else if (uiTab === "pvp") {
     h = renderPvp();
   } else {
-    h = dl.map(d => { const e = S.dstat[d.name], raid = RAIDS.includes(d), done = S.dungeons.includes(d.name) && e;
-      const loot = done && e.loot.length ? `<span class="loot">${e.loot.map(x => `<i class="q${x.q}">${esc(x.n)}</i>`).join(", ")}</span>` : "";
-      return `<li class="${done ? "got" : "locked"}"><span class="ico">${done ? "✓" : "·"}</span><div><b>${esc(d.name)}${raid ? ` (${RAID_INFO[d.name].size}-man raid)` : ""}</b><span>${done ? `cleared ${e.runs}× · ${e.old ? "first clear before the journal" : "first at level " + e.L + " on " + fmtDate(e.at)}${raid && raidLock(d.name) ? ` · saved (${raidKilled(d.name)}/${d.bosses.length}), resets in ${Math.ceil((RAID_INFO[d.name].lock * DAY - (S.time - raidLock(d.name).at)) / DAY)}d` : ""}` : `levels ${d.min}–${d.max}`}</span>${loot}</div></li>`; }).join("");
+    const row = d => { const e = S.dstat[d.name], raid = RAIDS.includes(d), done = S.dungeons.includes(d.name) && e, st = raid && S.level >= 60 ? raidStatus(d) : null;
+      const loot = done && e.loot.length ? `<span class="loot">Won: ${e.loot.map(x => `<i class="q${x.q}">${esc(x.n)}</i>`).join(", ")}</span>` : "";
+      const first = done ? `cleared ${e.runs}× · ${e.old ? "first clear before the journal" : "first at level " + e.L + " on " + fmtDate(e.at)}` : st ? "" : raid ? "from level 60" : `levels ${d.min}–${d.max}`;
+      return `<li class="${st && st.on ? "cur" : done ? "got" : st && st.ready ? "" : "locked"}"><span class="ico">${st && st.on ? "▸" : done ? "✓" : "·"}</span><div><b>${esc(d.name)}${raid ? ` (${RAID_INFO[d.name].size}-man raid)` : ""}</b>${first ? `<span>${first}</span>` : ""}${st ? `<span>${esc(st.txt)}</span>` : ""}${loot}</div>${st ? `<em>${st.tag}</em>` : ""}</li>`; };
+    const left = Math.max(0, 8 - S.cycleQ), next = S.level < 60 ? "" : S.dg && S.dg.raid ? "raid night now" : `next chance for a raid night: ${left ? `after ${left} more quest${left === 1 ? "" : "s"}` : "this city visit"}`;
+    const raids = `<li class="jhead">Raids${next ? ` <small>${next}</small>` : ""}</li>` + RAIDS.map(row).join(""), dungs = dl.filter(d => !RAIDS.includes(d)).map(row).join("");
+    h = S.level >= 60 ? raids + `<li class="jhead">Dungeons</li>` + dungs : dungs + raids; // at 60 the raids come first
   }
   $("journal").innerHTML = h;
 }

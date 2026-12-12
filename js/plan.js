@@ -206,6 +206,13 @@ const raidRested = n => !S.lock[n] || !S.lock[n].last || S.time - S.lock[n].last
 // full clears of a raid so far (each lockout can clear it once)
 const raidClears = n => (S.dstat[n] && S.dstat[n].runs) || 0;
 const raidOpen = r => { const i = RAID_INFO[r.name]; return gearScore() >= i.gs && (!i.need || raidClears(i.need) >= (i.needClears || 1)) && attuned(r.name) && aqOpen(r.name) && !raidLocked(r.name) && raidRested(r.name); };
+// what still stands between the hero and a raid, besides its attunement: gear, clears of the raid before, the gates
+function raidNeeds(n) {
+  const i = RAID_INFO[n], gs = Math.round(gearScore()), c = i.need ? raidClears(i.need) : 0, of = i.needClears || 1;
+  return [gearScore() < i.gs && `gear score ${i.gs} (yours: ${gs})`, i.need && c < of && `${of === 1 ? "a clear" : of + " clears"} of ${i.need}${c ? ` (${c} so far)` : ""}`, !aqOpen(n) && "the Gates of Ahn'Qiraj to open"].filter(Boolean);
+}
+// play time until the raid can go again: the reset after a full clear, or a day after the last raid night (0: no wait)
+const raidWait = n => { const l = S.lock[n]; return l ? Math.max(0, raidLocked(n) ? l.at + RAID_INFO[n].lock * DAY - S.time : 0, l.last ? l.last + DAY - S.time : 0) : 0; };
 function pickDungeon() {
   const ok = d => d.side === "B" || d.side === S.faction[0];
   if (S.level >= 60) {
