@@ -16,10 +16,9 @@ function goalDefs() {
     prog: () => [Math.min(S.money, GOAL_GOLD), GOAL_GOLD], txt: () => `${g(S.money)} of ${g(GOAL_GOLD)}g`, done: () => S.money >= GOAL_GOLD });
   // the raids: the next tiers whose way in is open (the previous tier cleared once)
   RAIDS.filter(r => !raidClears(r.name) && (!RAID_INFO[r.name].need || raidClears(RAID_INFO[r.name].need))).forEach(r => {
-    const i = RAID_INFO[r.name], down = () => r.bosses.filter(b => bk(b)).length;
+    const down = () => r.bosses.filter(b => bk(b)).length;
     // what still stands between the hero and the raid (the goal can be picked before: it puts the attunement first)
-    const blocks = () => { const gs = Math.round(gearScore()), k = attChain(r.name);
-      return [gs < i.gs && `gear score ${i.gs} (yours: ${gs})`, i.need && raidClears(i.need) < (i.needClears || 1) && `${i.needClears} clears of ${i.need}`, !aqOpen(r.name) && "the Gates of Ahn'Qiraj to open"].filter(Boolean); };
+    const blocks = () => raidNeeds(r.name);
     // locked until the raid's attunement chain is done (its own goal, att:<chain>)
     const why = blocks(), k = attChain(r.name), att = k && !attDone(k) ? k : null;
     out.push({ id: "raid:" + r.name, name: `Clear ${r.name}`, what: `Raid nights go to ${r.name} first: kill every boss in ${r.name} in one lockout. ${why.length ? "Needs " + why.join(" and ") + " first, then " : ""}${r.bosses.length > 4 ? "weeks" : "a few nights"}.`,

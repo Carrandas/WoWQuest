@@ -54,7 +54,7 @@ const SLOT_WORDS = [
   [/Boots|Ankleguards|Galoshes|Sabatons|Footpads|Treads/, "Feet"], [/Helm|Hood|Chapeau|Cap$|Crown|Barbute|Mask|Circlet|Head of/, "Head"],
   [/Armor|Robe|Overshirt|Breastplate|Tunic|Chain|Hauberk|Apron|Vest/, "Chest"], [/Ring\b|Band\b|Seal\b|Loop\b/, "Finger"],
   [/Amulet|Necklace|Choker|Pendant|Collar|Medallion|Heart|Diamond/, "Neck"],
-  [/Talisman|Charm|Carrot|Reins|Caller|Stone|Shard|Skull|Backpack|Grimoire|Tear$|Gem$|Eye of Moam/, "Trinket"],
+  [/Talisman|Charm|Carrot|Lightning Bolts|Caller|Stone|Shard|Skull|Grimoire|Tear$|Gem$|Eye of Moam/, "Trinket"],
 ];
 function namedSlot(n) { for (const [re, s] of SLOT_WORDS) if (re.test(n)) return s; return "Main Hand"; }
 function setPiece(tier, ilvl, slot) {

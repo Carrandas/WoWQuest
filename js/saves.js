@@ -36,6 +36,14 @@ function migrate() {
   if (!S.drama) S.drama = newDrama();
   if (S.buffs && S.buffs["Aspect of the Hawk"] && S.buffs["Aspect of the Monkey"]) delete S.buffs["Aspect of the Monkey"]; // one aspect at a time
   if (!Array.isArray(S.chatLog)) S.chatLog = []; // chat is saved with the hero now
+  // the Baron's mount and Onyxia's backpack used to drop as trinkets: the same item, under the name of a real trinket,
+  // and whoever won the Reins gets the horse as well (below, once the mounts are there)
+  const notGear = { "Deathcharger's Reins": "Ramstein's Lightning Bolts", "Onyxia Hide Backpack": "Shard of the Scale" };
+  let wonReins = false;
+  const realName = (x, k, own) => { if (!x || !notGear[x[k]]) return; if (own && x[k] === "Deathcharger's Reins") wonReins = true; x[k] = notGear[x[k]]; };
+  Object.values(S.equip).concat(S.bags || []).forEach(x => realName(x, "name", true));
+  Object.values(S.dstat || {}).forEach(e => (e.loot || []).forEach(x => realName(x, "n", true)));
+  if (S.guild) (S.guild.loot || []).forEach(x => realName(x, "item"));
   if (!Array.isArray(S.chatSeen)) S.chatSeen = []; // what guild chat said last (guildtalk.js)
   S.chains = S.chains || {}; // the zones whose quest chain has been handed out
   if (S.tabard === undefined) S.tabard = facRank("Argent Dawn") >= 1 ? "Tabard of the Argent Dawn" : null; // tabards came later
@@ -69,6 +77,7 @@ function migrate() {
   if (!S.achPvp) { S.achPvp = 1; checkAch(true, "pvp"); }
   if (!S.achRaidq) { S.achRaidq = 1; checkAch(true, "raidq"); }
   if (!S.achGuild) { S.achGuild = 1; checkAch(true, "guild"); }
+  if (wonReins) addMount("Deathcharger's Reins", "That trinket from Stratholme turns out to be the real thing: Deathcharger's Reins, Baron Rivendare's own horse!");
 }
 
 // ---------- save files: the same data as the browser save, as a download ----------
