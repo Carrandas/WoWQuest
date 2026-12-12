@@ -208,7 +208,7 @@ const raidClears = n => (S.dstat[n] && S.dstat[n].runs) || 0;
 const raidOpen = r => { const i = RAID_INFO[r.name]; return gearScore() >= i.gs && (!i.need || raidClears(i.need) >= (i.needClears || 1)) && attuned(r.name) && aqOpen(r.name) && !raidLocked(r.name) && raidRested(r.name); };
 // what still stands between the hero and a raid, besides its attunement: gear, clears of the raid before, the gates
 function raidNeeds(n) {
-  const i = RAID_INFO[n], gs = Math.round(gearScore()), c = i.need ? raidClears(i.need) : 0, of = i.needClears || 1;
+  const i = RAID_INFO[n], gs = gsShown(), c = i.need ? raidClears(i.need) : 0, of = i.needClears || 1;
   return [gearScore() < i.gs && `gear score ${i.gs} (yours: ${gs})`, i.need && c < of && `${of === 1 ? "a clear" : of + " clears"} of ${i.need}${c ? ` (${c} so far)` : ""}`, !aqOpen(n) && "the Gates of Ahn'Qiraj to open"].filter(Boolean);
 }
 // play time until the raid can go again: the reset after a full clear, or a day after the last raid night (0: no wait)

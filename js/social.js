@@ -343,7 +343,7 @@ function renderSocial() {
     + `<li class="got"><span class="ico">✓</span><div><b>${g.founder ? "Founded" : "Joined"}</b><span>${roles("tank")} tanks, ${roles("heal")} healers, ${roles("dps")} damage dealers</span><time>${g.at.at ? when(g.at.at, g.at.L, g.at.p) : "before the guild tab existed"}</time></div></li>`;
   const all = S.friends.concat(g.roster), avg = all.reduce((a, m) => a + memberGear(m), 0) / Math.max(1, all.length);
   const dkp = all.map(m => ({ n: m.name, v: m.dkp || 0 })).concat({ n: S.name, v: g.dkp || 0, me: true }).sort((a, b) => b.v - a.v), mine = dkp.findIndex(x => x.me) + 1;
-  h += `<li class="got"><span class="ico">⚔</span><div><b>Gear</b><span>The guild averages gear ${Math.round(avg * Math.min(60, S.level))} (you: ${Math.round(gearScore())})</span></div></li>`
+  h += `<li class="got"><span class="ico">⚔</span><div><b>Gear</b><span>The guild averages gear ${Math.round(avg * Math.min(60, S.level))} (you: ${gsShown()})</span></div></li>`
     + `<li class="got"><span class="ico">$</span><div><b>Guild bank</b><span>${moneyTxt(g.bank.gold)} from dues. It pays for a flask when you run out on a raid night.</span></div></li>`;
   if (S.level >= 60) h += `<li class="jhead">DKP <small>you: ${g.dkp || 0}, rank ${mine} of ${dkp.length}</small></li>`
     + dkp.slice(0, 5).map((x, i) => `<li class="${x.me ? "got" : "locked"}"><span class="ico">${i + 1}</span><div><b>${esc(x.n)}</b><span>${x.v} DKP</span></div></li>`).join("")
