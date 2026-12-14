@@ -166,6 +166,30 @@ function groupBuffs() {
   S.party.forEach(m => (GROUP_GIFTS[m.cls] || []).forEach(([L, g]) => { if (m.L >= L && !out.includes(g) && !(m.cls === S.cls && g !== "conjured water" && g !== "Healthstones" && g !== "a Soulstone on the healer")) out.push(g); }));
   return out.map(g => g === "a Soulstone on the healer" && heroRole() === "heal" ? "a Soulstone on you" : g);
 }
+// the buffs the group keeps on the hero inside an instance, for the Buffs list: [[buff, giver]] (display only, the
+// fights don't count them). Raids use the group versions once the giver has them; one of each buff, not the hero's own class
+function partyBuffs() {
+  if (!S.party || !S.dg || S.loc !== "dungeon" || S.dg.bg || (S.hpF ?? 1) <= 0) return [];
+  const raid = !!(S.dg.raid || S.dg.wb), role = heroRole(), mana = !!cls().mp, phys = !isCaster() && role !== "heal";
+  const out = [], seen = new Set(), add = (n, m) => { if (!seen.has(n)) { seen.add(n); out.push([n, m.name]); } };
+  S.party.forEach(m => {
+    if (m.cls === S.cls || m.dead) return;
+    const L = m.L || S.level, big = raid && L >= 60;
+    if (m.cls === "Mage" && mana) add(raid && L >= 56 ? "Arcane Brilliance" : "Arcane Intellect", m);
+    else if (m.cls === "Priest") { add(raid && L >= 48 ? "Prayer of Fortitude" : "Power Word: Fortitude", m); if (raid && L >= 56) add("Prayer of Shadow Protection", m); }
+    else if (m.cls === "Druid") add(raid && L >= 50 ? "Gift of the Wild" : "Mark of the Wild", m);
+    else if (m.cls === "Paladin" && L >= 4) {
+      add((big ? "Greater " : "") + (phys || role === "tank" ? "Blessing of Might" : "Blessing of Wisdom"), m);
+      if (raid && L >= 40) add((big ? "Greater " : "") + "Blessing of Kings", m);
+      if (raid && L >= 26 && role !== "tank") add((big ? "Greater " : "") + "Blessing of Salvation", m);
+      add("Devotion Aura", m);
+    }
+    else if (m.cls === "Shaman" && L >= 10) { add(mainStat() === "AGI" && L >= 42 ? "Grace of Air Totem" : "Strength of Earth Totem", m); if (mana && L >= 26) add("Mana Spring Totem", m); }
+    else if (m.cls === "Warrior" && phys && S.cls !== "Hunter") add("Battle Shout", m);
+    else if (m.cls === "Warlock" && L >= 10) add("Blood Pact", m);
+  });
+  return out;
+}
 // what every friend's class has them do in a group (on top of their personality)
 const CLASS_LINES = {
   Mage: ["{n} conjures a stack of water for everyone before the run.", "{n} hands out water and opens a portal home after the last boss."],
