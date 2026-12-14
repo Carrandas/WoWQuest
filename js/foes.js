@@ -49,6 +49,70 @@ const BOSS_ROT = {
   "Captain Balinda Stonehearth": ["Fireball", "Arcane Explosion,Cone of Cold,Fireball,Summon Water Elemental", "Arcane Explosion"],
   "Drek'Thar": ["Whirlwind", "Auto Attack,Knockdown,Cleave,Whirlwind,Frenzy", "Enrage"],
   "Vanndar Stormpike": ["Avatar", "Auto Attack,Storm Bolt,Thunderclap,Avatar", "Thunderclap"],
+  // Molten Core, Blackwing Lair
+  "Gehennas": ["Shadow Bolt", "Rain of Fire,Gehennas' Curse,Shadow Bolt,Auto Attack", "Rain of Fire"],
+  "Shazzrah": ["Blink", "Arcane Explosion,Shazzrah's Curse,Counterspell,Blink,Arcane Explosion", "Magic Grounding"],
+  "Golemagg the Incinerator": ["Pyroblast", "Earthquake,Magma Splash,Pyroblast,Auto Attack", "Enrage"],
+  "Sulfuron Harbinger": ["Inspire", "Hand of Ragnaros,Demoralizing Shout,Flame Spear,Auto Attack", "Knockdown"],
+  "Razorgore the Untamed": ["War Stomp", "Cleave,Fireball Volley,Conflagration,War Stomp,Auto Attack", "Conflagration"],
+  "Broodlord Lashlayer": ["Mortal Strike", "Blast Wave,Knock Away,Cleave,Mortal Strike,Auto Attack", "Blast Wave"],
+  "Firemaw": ["Wing Buffet", "Shadow Flame,Flame Buffet,Wing Buffet,Cleave,Auto Attack", "Flame Buffet"],
+  "Ebonroc": ["Wing Buffet", "Shadow Flame,Shadow of Ebonroc,Wing Buffet,Cleave,Auto Attack", "Shadow of Ebonroc"],
+  "Flamegor": ["Wing Buffet", "Shadow Flame,Fire Nova,Wing Buffet,Cleave,Auto Attack", "Frenzy"],
+  // Zul'Gurub
+  "High Priestess Jeklik": ["Sonic Burst", "Shadow Word: Pain,Mind Flay,Swoop,Sonic Burst,Auto Attack", "Psychic Scream"],
+  "High Priest Venoxis": ["Holy Fire", "Holy Nova,Holy Fire,Holy Wrath,Dispel Magic,Auto Attack", "Poison Cloud"],
+  "High Priestess Mar'li": ["Poison Bolt Volley", "Poison Bolt Volley,Drain Life,Enveloping Webs,Corrosive Poison,Auto Attack", "Charge"],
+  "High Priest Thekal": ["Mortal Cleave", "Mortal Cleave,Silence,Force Punch,Charge,Auto Attack", "Frenzy"],
+  "High Priestess Arlokk": ["Mark of Arlokk", "Gouge,Backstab,Shadow Word: Pain,Whirlwind,Auto Attack", "Vanish"],
+  "Jin'do the Hexxer": ["Hex", "Shadow Bolt,Hex,Brain Wash Totem,Powerful Healing Ward,Auto Attack", "Delusions of Jin'do"],
+  // Ruins and Temple of Ahn'Qiraj
+  "Kurinnaxx": ["Sand Trap", "Mortal Wound,Sand Trap,Thrash,Auto Attack", "Enrage"],
+  "General Rajaxx": ["Thundercrash", "Thundercrash,Disarm,Cleave,Auto Attack", "Frenzy"],
+  "Moam": ["Trample", "Trample,Drain Mana,Auto Attack,Trample", "Arcane Eruption"],
+  "Buru the Gorger": ["Dismember", "Dismember,Creeping Plague,Gathering Speed,Auto Attack", "Creeping Plague"],
+  "Ayamiss the Hunter": ["Stinger Spray", "Stinger Spray,Poison Stinger,Paralyze,Auto Attack", "Lash"],
+  "Ossirian the Unscarred": ["War Stomp", "Cyclone,Supreme,Curse of Tongues,War Stomp,Auto Attack", "Enveloping Winds"],
+  "The Prophet Skeram": ["Arcane Explosion", "Arcane Explosion,Earth Shock,True Fulfillment,Blink,Auto Attack", "Arcane Explosion"],
+  "Bug Trio": ["Toxic Volley", "Toxic Volley,Fear,Heal,Knockback,Poison Cloud,Auto Attack", "Enrage"],
+  "Battleguard Sartura": ["Whirlwind", "Whirlwind,Knockback,Auto Attack,Whirlwind", "Enrage"],
+  "Fankriss the Unyielding": ["Mortal Wound", "Mortal Wound,Summon Worm,Entangle,Auto Attack", "Enrage"],
+  "Viscidus": ["Poison Bolt Volley", "Poison Bolt Volley,Toxin,Poison Shock,Auto Attack", "Poison Bolt Volley"],
+  "Princess Huhuran": ["Acid Spit", "Acid Spit,Noxious Poison,Wyvern Sting,Frenzy,Auto Attack", "Berserk"],
+  "Emperor Vek'lor and Emperor Vek'nilash": ["Twin Teleport", "Shadow Bolt,Blizzard,Explode Bug,Uppercut,Unbalancing Strike,Arcane Burst", "Twin Teleport"],
+  "Ouro": ["Sweep", "Sweep,Sand Blast,Ground Rupture,Auto Attack", "Berserk"],
+  // Naxxramas
+  "Anub'Rekhan": ["Impale", "Impale,Locust Swarm,Auto Attack", "Locust Swarm"],
+  "Grand Widow Faerlina": ["Poison Bolt Volley", "Poison Bolt Volley,Rain of Fire,Silence,Auto Attack", "Enrage"],
+  "Maexxna": ["Web Wrap", "Web Wrap,Web Spray,Poison Shock,Necrotic Poison,Auto Attack", "Enrage"],
+  "Noth the Plaguebringer": ["Curse of the Plaguebringer", "Curse of the Plaguebringer,Blink,Cripple,Auto Attack", "Summon Plagued Warriors"],
+  "Heigan the Unclean": ["Eruption", "Eruption,Decrepit Fever,Mana Burn,Eruption", "Plague Cloud"],
+  "Loatheb": ["Corrupted Mind", "Poison Aura,Inevitable Doom,Summon Spore,Auto Attack", "Inevitable Doom"],
+  "Instructor Razuvious": ["Disrupting Shout", "Unbalancing Strike,Disrupting Shout,Auto Attack", "Disrupting Shout"],
+  "Gothik the Harvester": ["Shadow Bolt", "Shadow Bolt,Harvest Soul,Shadow Bolt", "Harvest Soul"],
+  "Grobbulus": ["Mutating Injection", "Mutating Injection,Slime Spray,Poison Cloud,Auto Attack", "Slime Spray"],
+  "Gluth": ["Mortal Wound", "Mortal Wound,Decimate,Terrifying Roar,Auto Attack", "Decimate"],
+  "Thaddius": ["Polarity Shift", "Chain Lightning,Ball Lightning,Polarity Shift,Auto Attack", "Ball Lightning"],
+  "Sapphiron": ["Frost Aura", "Life Drain,Blizzard,Cleave,Tail Sweep,Frost Breath,Auto Attack", "Frost Breath"],
+  // dungeons
+  "Mutanus the Devourer": ["Naralex's Nightmare", "Thundercrack,Terrify,Auto Attack", "Thundercrack"],
+  "Archmage Arugal": ["Shadow Bolt", "Shadow Bolt,Void Bolt,Arugal's Curse,Thundershock", "Shadow Port"],
+  "Mekgineer Thermaplugg": ["Knock Away", "Knock Away,Activate Bomb,Auto Attack", "Walking Bomb"],
+  "Herod": ["Rushing Charge", "Cleave,Whirlwind,Auto Attack", "Enrage"],
+  "Scarlet Commander Mograine": ["Hammer of Justice", "Crusader Strike,Hammer of Justice,Lay on Hands,Auto Attack", "Retribution Aura"],
+  "High Inquisitor Whitemane": ["Holy Smite", "Holy Smite,Heal,Power Word: Shield,Sleep", "Scarlet Resurrection"],
+  "Amnennar the Coldbringer": ["Frost Nova", "Frostbolt,Amnennar's Wrath,Frost Nova,Auto Attack", "Summon Frost Spectres"],
+  "Archaedas": ["Ground Tremor", "Ground Tremor,Auto Attack,Awaken Earthen Guardian", "Awaken Vault Warder"],
+  "Gahz'rilla": ["Gahz'rilla Slam", "Freeze Solid,Icicle,Gahz'rilla Slam,Auto Attack", "Freeze Solid"],
+  "Princess Theradras": ["Dust Field", "Dust Field,Boulder,Thrash,Auto Attack", "Repulsive Gaze"],
+  "Shade of Eranikus": ["Deep Slumber", "Acid Breath,War Stomp,Deep Slumber,Auto Attack", "Acid Breath"],
+  "Emperor Dagran Thaurissan": ["Hand of Thaurissan", "Hand of Thaurissan,Avatar of Flame,Auto Attack", "Avatar of Flame"],
+  "Warchief Rend Blackhand": ["Whirlwind", "Whirlwind,Cleave,Thunderclap,Auto Attack", "Frenzy"],
+  "General Drakkisath": ["Flamestrike", "Flamestrike,Cleave,Conflagration,Auto Attack", "Pierce Armor"],
+  "King Gordok": ["Mortal Strike", "Mortal Strike,War Stomp,Sunder Armor,Auto Attack", "Berserker Charge"],
+  "Ras Frostwhisper": ["Frostbolt", "Frostbolt,Frost Nova,Chill Nova,Freeze,Fear", "Ice Armor"],
+  "Darkmaster Gandling": ["Shadow Bolt", "Shadow Bolt,Arcane Missiles,Curse of the Darkmaster,Shadow Shield", "Shadow Portal"],
+  "Baron Rivendare": ["Unholy Aura", "Cleave,Mortal Strike,Shadow Bolt,Death Pact,Auto Attack", "Raise Dead"],
 };
 // adds that fight next to a boss (they go down first)
 const BOSS_ADDS = {
@@ -68,6 +132,9 @@ const BOSS_ADDS = {
   "High Priest Thekal": ["Zealot Lor'Khan", "Zealot Zath"],
   "General Rajaxx": ["Captain Qeez", "Captain Tuubid"],
   "Kel'Thuzad": ["Soldier of the Frozen Wastes", "Unstoppable Abomination", "Soul Weaver"],
+  "High Priest Venoxis": ["Razzashi Cobra", "Razzashi Cobra"],
+  "Battleguard Sartura": ["Sartura's Royal Guard", "Sartura's Royal Guard", "Sartura's Royal Guard"],
+  "General Drakkisath": ["Chromatic Elite Guard", "Chromatic Elite Guard"],
 };
 // scripted boss moments, triggered when the boss reaches a share of its health:
 // adds: its adds arrive here instead of at the pull; spawn: extra enemies join; hide: the boss can't be hit
@@ -108,6 +175,99 @@ const BOSS_SCRIPT = {
     { at: 0.4, label: "Corruption of the Earth", pool: ["Volatile Infection", "Noxious Breath", "Tail Sweep"], say: "Another Corruption of the Earth. The healers are out of mana." }],
   "Taerar": [{ at: 0.75, spawn: ["Shade of Taerar", "Shade of Taerar", "Shade of Taerar"], label: "Shades of Taerar", say: "Taerar vanishes and three Shades of Taerar take his place." },
     { at: 0.4, spawn: ["Shade of Taerar", "Shade of Taerar", "Shade of Taerar"], label: "Shades of Taerar", say: "The shades again, and Bellowing Roar sends the raid running." }],
+  // Molten Core, Blackwing Lair
+  "Magmadar": [{ at: 0.6, label: "Frenzy", say: "Magmadar goes into a frenzy. A hunter's Tranquilizing Shot calms him down, just in time." }],
+  "Garr": [{ at: 0.5, label: "Firesworn exploding", say: "The Firesworn go down one by one, and each goes off with a Massive Eruption. The healers count to eight." }],
+  "Shazzrah": [{ at: 0.5, label: "Blink", say: "Shazzrah blinks into the middle of the casters and an Arcane Explosion goes off. Then again. And again." }],
+  "Baron Geddon": [{ at: 0.6, label: "Living Bomb", say: "Living Bomb on a raider: they run out of the group and go off where nobody can get hurt. Mostly." },
+    { at: 0.05, label: "Armageddon", say: "Baron Geddon ignites himself with Armageddon as he dies. Everyone runs." }],
+  "Golemagg the Incinerator": [{ at: 0.1, label: "Enraged", pool: ["Earthquake", "Earthquake", "Magma Splash", "Auto Attack"], say: "Golemagg enrages below ten percent and so do the Core Ragers. The melee back off out of the Earthquakes." }],
+  "Sulfuron Harbinger": [{ at: 0.6, label: "Inspire", say: "The Flamewaker Priests heal Sulfuron and each other until the interrupts land." }],
+  "Razorgore the Untamed": [{ at: 0.95, label: "The eggs are gone", say: "A priest mind controls Razorgore and smashes the last of the thirty eggs. The orb shatters, and Razorgore turns on the raid." }],
+  "Broodlord Lashlayer": [{ at: 0.5, label: "Knock Away", say: "Broodlord Lashlayer knocks the main tank across the room. The off-tank has two seconds." }],
+  "Firemaw": [{ at: 0.6, label: "Flame Buffet", say: "Flame Buffet stacks on everyone who can see Firemaw. The raid ducks behind the pillar until the stacks fall off." }],
+  "Ebonroc": [{ at: 0.6, label: "Shadow of Ebonroc", say: "Shadow of Ebonroc on the tank: every hit heals the dragon. The off-tank taunts." }],
+  "Flamegor": [{ at: 0.5, label: "Frenzy", say: "Flamegor frenzies and Fire Nova rolls over the raid. \"Tranq shot, NOW!\"" }],
+  "Chromaggus": [
+    { at: 0.8, label: "Breaths", say: "Time Lapse, then Incinerate: the raid hides behind the gate between breaths. Brood Affliction: Bronze, and somebody has the Hourglass Sand." },
+    { at: 0.2, label: "Frenzy", pool: ["Frenzy", "Incinerate", "Corrosive Acid", "Auto Attack"], say: "Below twenty percent Chromaggus goes into a killing frenzy, his scales shifting from one weakness to the next." }],
+  // Zul'Gurub
+  "High Priestess Jeklik": [
+    { at: 0.8, spawn: ["Bloodseeker Bat", "Bloodseeker Bat"], label: "Bats", say: "Jeklik shrieks, and Bloodseeker Bats pour out of the cave." },
+    { at: 0.5, label: "Phase 2: troll form", pool: ["Shadow Word: Pain", "Mind Flay", "Psychic Scream", "Auto Attack"], say: "Jeklik drops out of bat form at half health. Bat riders drop liquid fire, and she starts to channel Great Heal. Kick it!" }],
+  "High Priest Venoxis": [{ at: 0.5, label: "Phase 2: snake form", pool: ["Poison Cloud", "Venom Spit", "Auto Attack"], say: "At half health Venoxis turns into a giant snake. Poison clouds everywhere: the melee step out." }],
+  "High Priestess Mar'li": [{ at: 0.5, label: "Spider form", pool: ["Charge", "Enveloping Webs", "Corrosive Poison", "Auto Attack"], say: "Mar'li takes spider form, webs the melee and charges the farthest raider." }],
+  "Bloodlord Mandokir": [{ at: 0.6, label: "Threatening Gaze", say: "Mandokir watches a raider with Threatening Gaze. They move. They die. Mandokir levels up. In the stands, the Chained Spirits revive the dead." }],
+  "High Priest Thekal": [{ at: 0.4, label: "Phase 2: tiger form", pool: ["Force Punch", "Charge", "Auto Attack"], say: "Thekal, Lor'Khan and Zath have to die within seconds of each other, or they get back up. Second try works. Then Thekal comes back as a tiger." }],
+  "High Priestess Arlokk": [{ at: 0.6, spawn: ["Zulian Prowler", "Zulian Prowler"], hide: true, label: "Vanished", after: "Back", say: "Arlokk vanishes and her panthers pour out of the cages.", back: "Arlokk reappears behind the healers." }],
+  "Jin'do the Hexxer": [{ at: 0.7, spawn: ["Shade of Jin'do", "Shade of Jin'do"], label: "Delusions", say: "Jin'do hexes the main tank and a Brain Wash Totem turns a priest on the raid. The cursed see Shades of Jin'do; nobody else can." }],
+  // Ruins of Ahn'Qiraj
+  "Kurinnaxx": [{ at: 0.3, label: "Enraged", say: "Kurinnaxx enrages at thirty percent. Mortal Wound stacks on the tank, and the sand traps keep coming." }],
+  "General Rajaxx": [{ at: 0.9, label: "Andorov holds", say: "Lieutenant General Andorov and his Kaldorei Elites hold the line through seven waves of Qiraji before General Rajaxx himself comes down." }],
+  "Moam": [{ at: 0.6, spawn: ["Mana Fiend", "Mana Fiend", "Mana Fiend"], hide: true, label: "Turned to stone", after: "Awake", say: "Moam turns to stone and three Mana Fiends rise from the sand. If his mana fills up before they die, Arcane Eruption ends the night.", back: "Moam wakes up, a little short of mana." }],
+  "Buru the Gorger": [
+    { at: 0.7, label: "The eggs", say: "Buru fixes his eyes on a raider and chases them over the eggs. Each one bursts under him." },
+    { at: 0.2, label: "Phase 2: unleashed", pool: ["Creeping Plague", "Creeping Plague", "Auto Attack"], say: "Buru's carapace cracks at twenty percent. Creeping Plague hits harder the lower he gets: everything on him." }],
+  "Ayamiss the Hunter": [
+    { at: 0.95, spawn: ["Hive'Zara Larva", "Hive'Zara Larva"], label: "In the air", say: "Ayamiss flies up out of reach and paralyzes a raider for the larvae to drag to the altar. Ranged only." },
+    { at: 0.7, label: "Landed", pool: ["Lash", "Poison Stinger", "Frenzy", "Auto Attack"], say: "At seventy percent Ayamiss lands. The melee finally have something to hit." }],
+  "Ossirian the Unscarred": [
+    { at: 0.8, label: "Weakened", say: "The raid drags Ossirian over a crystal. It cracks, and his Supreme mode drops for a while: a new weakness each time." },
+    { at: 0.4, label: "Weakened", say: "Another crystal, just in time. Miss one and Ossirian hits like a falling mountain." }],
+  // Temple of Ahn'Qiraj
+  "The Prophet Skeram": [
+    { at: 0.75, spawn: ["Image of Skeram", "Image of Skeram"], label: "Images", say: "Skeram splits into three. Which one is real? The one that takes the most damage." },
+    { at: 0.5, spawn: ["Image of Skeram", "Image of Skeram"], label: "Images", say: "Skeram splits again. True Fulfillment turns a raider on their friends: sheep them." },
+    { at: 0.25, spawn: ["Image of Skeram", "Image of Skeram"], label: "Images", say: "The last split. Everyone on the real one." }],
+  "Bug Trio": [
+    { at: 0.66, label: "Lord Kri", say: "Lord Kri falls and leaves a poison cloud behind. Princess Yauj heals the other two: kick her!" },
+    { at: 0.33, label: "Vem", say: "Princess Yauj dies in a puff of scarabs. Vem, the last of the three, goes into a rage." }],
+  "Battleguard Sartura": [{ at: 0.25, label: "Enraged", pool: ["Whirlwind", "Whirlwind", "Auto Attack"], say: "Sartura enrages and whirls through the raid. Stuns, stuns, stuns." }],
+  "Fankriss the Unyielding": [{ at: 0.6, spawn: ["Spawn of Fankriss", "Spawn of Fankriss"], label: "Worms", say: "Giant worms burst out of the ground and the Spawn of Fankriss come with them. Kill the spawn before they enrage." }],
+  "Viscidus": [
+    { at: 0.7, label: "Frozen", say: "Frostbolts, frost oils and Frost Shocks: Viscidus slows, slows some more, and freezes solid." },
+    { at: 0.5, spawn: ["Glob of Viscidus", "Glob of Viscidus", "Glob of Viscidus"], hide: true, label: "Shattered", after: "Reformed", say: "The melee shatter him into globs that crawl back to the middle. Every glob killed is health he doesn't get back.", back: "What's left of Viscidus reforms." }],
+  "Princess Huhuran": [{ at: 0.3, label: "Berserk", pool: ["Acid Spit", "Acid Spit", "Noxious Poison", "Auto Attack"], say: "Princess Huhuran goes berserk at thirty percent. The nature resistance crew soaks the poison; everyone else burns her down." }],
+  "Emperor Vek'lor and Emperor Vek'nilash": [
+    { at: 0.66, label: "Twin Teleport", say: "The Emperors swap places. The warlocks pick up Vek'lor, the warriors grab Vek'nilash. Keep them apart or they heal each other." },
+    { at: 0.33, label: "Twin Teleport", say: "Another teleport. A bug explodes in the middle of the healers." }],
+  "Ouro": [
+    { at: 0.6, spawn: ["Dirt Mound", "Dirt Mound"], hide: true, label: "Submerged", after: "Emerged", say: "Ouro burrows. Dirt mounds chase raiders across the sand.", back: "Ouro bursts back up in the middle of the raid." },
+    { at: 0.2, spawn: ["Ouro Scarab", "Ouro Scarab"], label: "Berserk", say: "At twenty percent Ouro goes berserk and stops submerging. Scarabs pour out of the ground." }],
+  // Naxxramas
+  "Anub'Rekhan": [{ at: 0.6, spawn: ["Crypt Guard"], label: "Locust Swarm", say: "Locust Swarm: the tank kites Anub'Rekhan around the room while a Crypt Guard rises from the corpses." }],
+  "Grand Widow Faerlina": [{ at: 0.6, label: "Widow's Embrace", say: "Faerlina enrages. A priest mind controls a Worshipper and sacrifices it on her: Widow's Embrace, and the enrage is gone." }],
+  "Maexxna": [
+    { at: 0.7, spawn: ["Maexxna Spiderling", "Maexxna Spiderling", "Maexxna Spiderling"], label: "Web Spray", say: "Web Spray: the whole raid is stuck in webs for eight seconds while Maexxna chews on the tank. Spiderlings swarm." },
+    { at: 0.3, label: "Enraged", pool: ["Web Spray", "Necrotic Poison", "Auto Attack"], say: "Maexxna enrages at thirty percent. Healers, everything on the tank." }],
+  "Noth the Plaguebringer": [
+    { at: 0.7, spawn: ["Plagued Champion", "Plagued Guardian"], hide: true, label: "On the balcony", after: "Back down", say: "Noth teleports to his balcony and the dead rise in his place.", back: "Noth blinks back down to the raid." },
+    { at: 0.35, spawn: ["Plagued Champion", "Plagued Guardian"], hide: true, label: "On the balcony", after: "Back down", say: "Noth goes up again. More skeletons, more curses to remove.", back: "Noth is back, and in a hurry." }],
+  "Heigan the Unclean": [
+    { at: 0.7, label: "The dance", pool: ["Eruption", "Eruption", "Plague Cloud"], say: "Heigan teleports to his platform and the floor erupts, one section after the other. The raid dances. Somebody always trips." },
+    { at: 0.4, label: "Back down", say: "Heigan comes back down. Healers dispel Decrepit Fever; the melee get back to work." }],
+  "Loatheb": [{ at: 0.6, label: "Inevitable Doom", say: "Corrupted Mind: one heal each per minute, in turns. Spores burst and whoever stands in them crits like never before. Then Inevitable Doom starts ticking." }],
+  "Instructor Razuvious": [{ at: 0.5, label: "Understudies", say: "Priests mind control the Death Knight Understudies to tank Razuvious, one after the other. His Unbalancing Strike would cut through any real tank." }],
+  "Gothik the Harvester": [{ at: 0.95, spawn: ["Unrelenting Rider", "Spectral Rider", "Spectral Horse"], label: "The living and the dead", say: "Gothik's waves come through on both sides of the room. Whatever dies on the living side comes back on the dead side." }],
+  "Grobbulus": [{ at: 0.5, spawn: ["Fallout Slime"], label: "Mutating Injection", say: "Mutating Injection: the infected raider runs to the edge before a cloud of poison bursts out of them. A slime crawls out of it." }],
+  "Gluth": [{ at: 0.6, spawn: ["Zombie Chow", "Zombie Chow", "Zombie Chow"], label: "Decimate", say: "Decimate takes everyone to five percent health. The zombies shamble towards Gluth to feed, and a kiter drags them around the room." }],
+  "Thaddius": [{ at: 0.99, spawn: ["Stalagg", "Feugen"], hide: true, label: "Stalagg and Feugen", after: "Thaddius", say: "Stalagg and Feugen have to die within seconds of each other, on their own platforms.", back: "Thaddius wakes up. Polarity Shift: pluses left, minuses right. Somebody goes the wrong way." }],
+  "Sapphiron": [
+    { at: 0.6, label: "In the air", pool: ["Ice Bolt", "Ice Bolt", "Frost Breath"], say: "Sapphiron takes to the air, and Ice Bolts turn raiders into blocks of ice. Everyone hides behind them when Frost Breath rolls over the room." },
+    { at: 0.4, label: "Landed", say: "Sapphiron lands. Life Drain on half the raid; the mages and druids decurse." }],
+  // dungeons
+  "Archmage Arugal": [{ at: 0.6, label: "Shadow Port", say: "Arugal teleports up to a ledge and rains Void Bolts down: \"Who dares interfere with the Sons of Arugal?\"" }],
+  "Mekgineer Thermaplugg": [{ at: 0.6, spawn: ["Walking Bomb", "Walking Bomb"], label: "Walking bombs", say: "Thermaplugg slams the big red buttons and Walking Bombs pop out of the walls. Somebody hits the buttons back." }],
+  "Herod": [{ at: 0.2, spawn: ["Scarlet Trainee", "Scarlet Trainee", "Scarlet Trainee"], label: "Enraged", say: "\"Blades of Light!\" Herod whirls through the room, and a flood of Scarlet Trainees comes running down the hall." }],
+  "High Inquisitor Whitemane": [{ at: 0.5, spawn: ["Scarlet Commander Mograine"], label: "Resurrection", say: "Whitemane puts the group to sleep and raises Mograine from the dead: \"Arise, my champion!\"" }],
+  "Amnennar the Coldbringer": [{ at: 0.5, spawn: ["Frost Spectre", "Frost Spectre", "Frost Spectre"], label: "Frost Spectres", say: "Amnennar the Coldbringer calls on the cold: \"Come, spirits, attend your master!\" Three Frost Spectres join him." }],
+  "Archaedas": [
+    { at: 0.66, spawn: ["Earthen Guardian", "Earthen Guardian"], label: "Guardians", say: "Archaedas awakens the Earthen Guardians along the walls." },
+    { at: 0.33, spawn: ["Vault Warder", "Vault Warder"], label: "Vault Warders", say: "The Vault Warders step down from their alcoves. The healer is getting nervous." }],
+  "Emperor Dagran Thaurissan": [{ at: 0.5, label: "Moira", say: "Princess Moira Bronzebeard heals her husband. Leave her alone, or there's no quest to turn in." }],
+  "Warchief Rend Blackhand": [{ at: 0.99, spawn: ["Gyth"], hide: true, label: "Gyth", after: "Rend dismounts", say: "Wave after wave of Blackhand Dragon Handlers in the arena, then Rend rides in on Gyth.", back: "Gyth dies and Rend jumps down to fight on foot." }],
+  "Darkmaster Gandling": [{ at: 0.6, label: "Shadow Portal", say: "Gandling's Shadow Portal sends someone to a room below, where Risen Guardians wait behind a locked door." }],
+  "Baron Rivendare": [{ at: 0.6, spawn: ["Skeleton", "Skeleton", "Skeleton", "Skeleton"], label: "Raise Dead", say: "Baron Rivendare raises the dead around him, then Death Pact eats a skeleton to heal him. Kill them first." }],
 };
 function foePool(name, kind, rank, who) {
   if (who && who.cls) return pvpPool(who.cls, who.role); // a player in a battleground
@@ -347,9 +507,14 @@ function foeTarget(t = S.task, at = null) {
 // what an ability does: m = hit size (a normal swing is 1), aoe hits the whole group, dot ticks over the next few actions
 // battleground players: things that do no damage
 const PVP_NOHIT = /^(Polymorph|Blink|Vanish|Ice Block|Divine Shield|Feign Death|Power Word: Shield|Blessing of (Freedom|Kings)|Cleanse|Dispel Magic|Grounding Totem|Seal of Command|Psychic Scream|Howl of Terror|Intimidating Shout|Blind|Scatter Shot|Entangling Roots|Vampiric Embrace|Silence|Counterspell|Flash Heal|Greater Heal|Holy Light|Flash of Light|Healing Wave|Lesser Healing Wave|Chain Heal|Healing Touch|Regrowth|Rejuvenation|Swiftmend)$/;
+// raid and dungeon boss moves that hit nobody (blinks, shields, mind games) or everyone (swarms, quakes, sprays)
+const BOSS_NOHIT = /^(Blink|Magic Grounding|Inspire|Mark of Arlokk|Vanish|Hex|Brain Wash Totem|Powerful Healing Ward|Delusions of Jin'do|Gathering Speed|Supreme|Cyclone|Enveloping Winds|Curse of Tongues|True Fulfillment|Twin Teleport|Explode Bug|Entangle|Paralyze|Wyvern Sting|Berserk|Web Wrap|Cripple|Corrupted Mind|Harvest Soul|Polarity Shift|Naralex's Nightmare|Terrify|Shadow Port|Rushing Charge|Lay on Hands|Retribution Aura|Power Word: Shield|Sleep|Scarlet Resurrection|Freeze Solid|Deep Slumber|Repulsive Gaze|Ice Armor|Shadow Shield|Shadow Portal|Death Pact|Shadow of Ebonroc|Dispel Magic|Disarm|Pierce Armor|Swoop|Toxin|Mutating Injection|Knock Away|Activate Bomb)$|^Awaken /;
+const BOSS_AOE = /Locust Swarm|Blizzard|Rain of Fire|Earthquake|Web Spray|Thundercrash|Sand Blast|Ground Rupture|^Sweep$|Chain Lightning|Ball Lightning|Flamestrike|Ground Tremor|Decimate|Terrifying Roar|Slime Spray|Poison Cloud|Sonic Burst|Conflagration|Dust Field|Arcane Burst|Thundercrack|Plague Cloud|Poison Aura|Trample|Disrupting Shout|Thundershock|Unholy Aura|Frost Aura|Avatar of Flame|Blast Wave|Stinger Spray|Walking Bomb|Hand of Ragnaros|Amnennar's Wrath|Inevitable Doom|Life Drain/;
 function foeHit(a) {
   if (PVP_NOHIT.test(a)) return { m: 0 };
   if (a === "Deep Breath") return { m: 3.5, aoe: true };
+  if (BOSS_NOHIT.test(a)) return { m: 0 };
+  if (BOSS_AOE.test(a)) return { m: 1.3, aoe: true };
   if (!a || a === "Submerged" || /^(Summon|Call|Raise)/.test(a) || /^(Heal|Renew|Mana Shield|Evasion|Enrage|Frenzy|Battle Shout|Demoralizing Shout|Furious Howl|Level Up|Essence of the Red|Magic Reflection|Damage Shield|Submit|Teleport|Time Lapse|Burning Adrenaline|Blade Flurry|Bellowing Roar|Class Call|Charge|Pounce|Web|Dominate Mind|Cause Insanity|Will of Hakkar|Threatening Gaze|Frozen|Seduced|Spell Locked)$/.test(a)) return { m: 0 };
   if (/Rend|Poison|Pain|Curse|Corruption|Ignite|Living Bomb|Corrupted Blood|Impending Doom|Garrote|Acid|Shadow Fissure|Frost Burn|Corrosive|Rake|Tendon Rip|Immolate/.test(a)) return { m: 1.2, dot: 3 };
   if (/Explosion|Nova|Volley|Thunder|Stomp|Deep Breath|Inferno|Whirlwind|Tail Sweep|Wing Buffet|Armageddon|Dark Glare|Elemental Fire|Eruption|Antimagic|Frost Blast|Panic|Fear|Lava Bomb|Detonate|Cookie|Wrath of Ragnaros|Knockback|Shadow Flame|Breath|Blood Siphon|Eye Tentacles|Magma Shackles|Cleave|Veil of Shadow/.test(a)) return { m: 1.3, aoe: true };
