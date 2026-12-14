@@ -325,9 +325,15 @@ function questMeter() {
   const q = S.quests.find(x => x.id === S.curQ);
   return q ? { name: q.name, val: `${q.prog} / ${q.max}`, p: q.prog / q.max } : null;
 }
+// why the hero quests in an endgame zone between raid nights: quest gold and the time until the next city visit
+function endgameWhy() {
+  if (hasGoal("saber")) return "Frostsaber reputation";
+  if (S.mount < 2 && mountReserve() > 0) return "Gold for the epic mount";
+  return "Questing for gold";
+}
 function legInfo() {
   const r = route();
-  if (S.leg >= r.length) return { name: `Endgame · ${curZone()}`, val: `${Math.min(S.cycleQ, 8)} / 8 quests`, p: Math.min(1, S.cycleQ / 8) };
+  if (S.leg >= r.length) return { name: `${endgameWhy()} · ${curZone()}`, val: `${Math.min(S.cycleQ, 8)} / 8 quests`, p: Math.min(1, S.cycleQ / 8) };
   const start = S.leg ? r[S.leg - 1].until : 1, end = r[S.leg].until, lv = S.level + S.xp / xpNeed(S.level);
   return { name: `${r[S.leg].z} (${ZONES[r[S.leg].z].min}–${ZONES[r[S.leg].z].max})`, val: `until level ${end}`, p: clamp((lv - start) / Math.max(1, end - start), 0, 1) };
 }
@@ -350,9 +356,10 @@ function renderHero() {
     ["mount", S.mount ? esc(rideName()) : S.level >= 40 ? "saving up…" : "on foot until 40"],
     ...(S.companion ? [["companion", esc(S.companion)]] : []), ...(tabardNow() ? [["tabard", esc(tabardNow())]] : []), ["kills", S.kills.toLocaleString()], ["quests done", S.qdone.toLocaleString()], ["deaths", S.deaths.toLocaleString()], ...spentRow(),
   ].map(([k, v]) => `<li><span class="k">${k}</span><span class="v">${v}</span></li>`).join("");
-  const act = activeBuffs();
-  $("bCount").textContent = `${act.length} active`;
-  $("buffs").innerHTML = act.map(n => { const left = S.buffs[n] - S.time; return `<li><span class="l buff">${esc(n)}</span><span class="rank">${left > 1e13 ? "" : Math.max(1, Math.ceil(left / MIN)) + " min"}</span></li>`; }).join("") || `<li><span class="empty">none right now</span></li>`;
+  const act = activeBuffs(), grp = partyBuffs().filter(([n]) => !act.includes(n));
+  $("bCount").textContent = `${act.length + grp.length} active`;
+  $("buffs").innerHTML = act.map(n => { const left = S.buffs[n] - S.time; return `<li><span class="l buff">${esc(n)}</span><span class="rank">${left > 1e13 ? "" : Math.max(1, Math.ceil(left / MIN)) + " min"}</span></li>`; }).join("")
+    + grp.map(([n, who]) => `<li title="kept up by ${esc(who)} while the group is together"><span class="l buff">${esc(n)}</span><span class="rank">${esc(who)}</span></li>`).join("") || `<li><span class="empty">none right now</span></li>`;
 }
 function renderGear() {
   $("gs").textContent = `gear score ${gsShown()} · avg item level ${Math.round(SLOTS.reduce((a, s) => a + (S.equip[s] ? S.equip[s].ilvl : 0), 0) / SLOTS.length)}${S.level >= 60 ? ` · resistance: ${resTxt()}` : ""}`;
